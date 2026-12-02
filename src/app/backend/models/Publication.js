@@ -162,6 +162,21 @@ const Publication = sequelize.define('Publication', {
     allowNull: true,
     defaultValue: null
   },
+  journalMasterId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+    field: 'journal_master_id'
+  },
+  lastMetricsRefreshAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    field: 'last_metrics_refresh_at'
+  },
+  metricsVerificationStatus: {
+    type: DataTypes.STRING(32),
+    allowNull: true,
+    field: 'metrics_verification_status'
+  },
   customFields: {
     type: DataTypes.JSONB,
     allowNull: false,

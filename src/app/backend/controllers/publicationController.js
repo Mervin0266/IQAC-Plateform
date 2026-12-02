@@ -3147,6 +3147,156 @@ exports.exportPublicationReport = async (req, res) => {
   }
 };
 
+/**
+ * Initiates a full-repository Publication Metrics & Year-wise Quartile background refresh job.
+ * Restricted strictly to System Administrators.
+ * @route POST /api/publications/metrics-refresh/start
+ */
+exports.startPublicationMetricsRefresh = async (req, res) => {
+  try {
+    const { publicationMetricsRefreshService } = require('../services/publicationMetricsRefreshService');
+    const job = await publicationMetricsRefreshService.startBackgroundRefresh({
+      actorUser: req.user,
+      triggerType: 'manual'
+    });
+    return res.status(202).json({
+      success: true,
+      message: 'Publication Metrics Refresh job started in background.',
+      job
+    });
+  } catch (error) {
+    if (error.code === 'REFRESH_ALREADY_RUNNING') {
+      return res.status(409).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+        activeJobId: error.activeJobId || null
+      });
+    }
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({
+        success: false,
+        code: error.code || 'METRICS_REFRESH_ERROR',
+        message: error.message
+      });
+    }
+    console.error('startPublicationMetricsRefresh error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to start Publication Metrics Refresh job.' });
+  }
+};
+
+/**
+ * Returns currently running or latest Publication Metrics Refresh job (System Admin only).
+ * @route GET /api/publications/metrics-refresh/active
+ */
+exports.getActivePublicationMetricsRefreshJob = async (req, res) => {
+  try {
+    const { publicationMetricsRefreshService } = require('../services/publicationMetricsRefreshService');
+    const activeJob = await publicationMetricsRefreshService.getActiveJob();
+    const latestJob = activeJob || (await publicationMetricsRefreshService.getActiveOrLatestJob());
+    return res.json({
+      success: true,
+      hasActiveJob: Boolean(activeJob),
+      job: latestJob || null
+    });
+  } catch (error) {
+    console.error('getActivePublicationMetricsRefreshJob error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to fetch active refresh job.' });
+  }
+};
+
+/**
+ * Paginated Publication Metrics Refresh History (System Admin only).
+ * @route GET /api/publications/metrics-refresh/jobs
+ */
+exports.listPublicationMetricsRefreshJobs = async (req, res) => {
+  try {
+    const { publicationMetricsRefreshService } = require('../services/publicationMetricsRefreshService');
+    const { page = 1, limit = 15 } = req.query || {};
+    const data = await publicationMetricsRefreshService.listJobs({ page, limit });
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error('listPublicationMetricsRefreshJobs error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to load metrics refresh history.' });
+  }
+};
+
+/**
+ * Live progress & summary for a specific refresh job (System Admin only).
+ * @route GET /api/publications/metrics-refresh/jobs/:jobId
+ */
+exports.getPublicationMetricsRefreshJobStatus = async (req, res) => {
+  try {
+    const { publicationMetricsRefreshService } = require('../services/publicationMetricsRefreshService');
+    const job = await publicationMetricsRefreshService.getJobById(req.params.jobId);
+    if (!job) {
+      return res.status(404).json({ success: false, message: 'Refresh job not found.' });
+    }
+    return res.json({ success: true, job });
+  } catch (error) {
+    console.error('getPublicationMetricsRefreshJobStatus error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to load refresh job status.' });
+  }
+};
+
+/**
+ * Per-journal processing details for a refresh job with status filtering (System Admin only).
+ * @route GET /api/publications/metrics-refresh/jobs/:jobId/details
+ */
+exports.getPublicationMetricsRefreshJobDetails = async (req, res) => {
+  try {
+    const { publicationMetricsRefreshService } = require('../services/publicationMetricsRefreshService');
+    const { page = 1, limit = 25, status = 'all' } = req.query || {};
+    const data = await publicationMetricsRefreshService.getJobDetails(req.params.jobId, { page, limit, status });
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error('getPublicationMetricsRefreshJobDetails error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to load refresh job details.' });
+  }
+};
+
+/**
+ * Requests graceful cancellation of an active refresh job (System Admin only).
+ * @route POST /api/publications/metrics-refresh/jobs/:jobId/cancel
+ */
+exports.cancelPublicationMetricsRefreshJob = async (req, res) => {
+  try {
+    const { publicationMetricsRefreshService } = require('../services/publicationMetricsRefreshService');
+    const outcome = await publicationMetricsRefreshService.requestCancellation(req.params.jobId);
+    if (!outcome) {
+      return res.status(404).json({ success: false, message: 'Refresh job not found.' });
+    }
+    return res.json({
+      success: true,
+      message: outcome.alreadyFinished
+        ? 'Refresh job has already completed.'
+        : 'Cancellation requested; job will halt safely after current journal.',
+      job: outcome.job
+    });
+  } catch (error) {
+    console.error('cancelPublicationMetricsRefreshJob error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to cancel refresh job.' });
+  }
+};
+
+/**
+ * Retrieves preserved year-wise historical journal metrics & subject-category quartiles.
+ * @route GET /api/publications/journals/:journalId/history
+ */
+exports.getJournalMetricHistory = async (req, res) => {
+  try {
+    const { publicationMetricsRefreshService } = require('../services/publicationMetricsRefreshService');
+    const result = await publicationMetricsRefreshService.getJournalMetricHistory(req.params.journalId);
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Journal master record not found.' });
+    }
+    return res.json({ success: true, ...result });
+  } catch (error) {
+    console.error('getJournalMetricHistory error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to retrieve journal metric history.' });
+  }
+};
+
 // Export internal helpers for unit testing & external validation
 exports.extractEmployeeIdFromFilename = extractEmployeeIdFromFilename;
 exports.validateBulkFilename = validateBulkFilename;

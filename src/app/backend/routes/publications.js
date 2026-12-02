@@ -25,9 +25,16 @@ const {
   refreshAllJournalMetrics,
   searchJournals,
   linkPublicationJournal,
-  exportPublicationReport
+  exportPublicationReport,
+  startPublicationMetricsRefresh,
+  getActivePublicationMetricsRefreshJob,
+  listPublicationMetricsRefreshJobs,
+  getPublicationMetricsRefreshJobStatus,
+  getPublicationMetricsRefreshJobDetails,
+  cancelPublicationMetricsRefreshJob,
+  getJournalMetricHistory
 } = require('../controllers/publicationController');
-const { auth, authorize } = require('../middleware/auth');
+const { auth, authorize, requireSystemAdmin } = require('../middleware/auth');
 const { requireModuleEnabled, validateFormSubmission } = require('../middleware/configEnforcement');
 
 // All routes require authentication
@@ -37,6 +44,15 @@ router.get('/stats', getPublicationStats);
 router.get('/faculty-directory', authorize('admin', 'coordinator', 'hod', 'faculty'), getPublicationFacultyDirectory);
 router.post('/bulk', authorize('admin', 'coordinator', 'hod', 'faculty'), requireModuleEnabled('publications'), bulkUploadPublications);
 router.delete('/clear-all', authorize('admin', 'coordinator', 'hod'), requireModuleEnabled('publications'), clearAllPublications);
+
+// System Admin Exclusive: Publication Metrics & Year-wise Quartile Refresh System
+router.post('/metrics-refresh/start', requireSystemAdmin, requireModuleEnabled('publications'), startPublicationMetricsRefresh);
+router.get('/metrics-refresh/active', requireSystemAdmin, getActivePublicationMetricsRefreshJob);
+router.get('/metrics-refresh/jobs', requireSystemAdmin, listPublicationMetricsRefreshJobs);
+router.get('/metrics-refresh/jobs/:jobId', requireSystemAdmin, getPublicationMetricsRefreshJobStatus);
+router.get('/metrics-refresh/jobs/:jobId/details', requireSystemAdmin, getPublicationMetricsRefreshJobDetails);
+router.post('/metrics-refresh/jobs/:jobId/cancel', requireSystemAdmin, cancelPublicationMetricsRefreshJob);
+router.get('/journals/:journalId/history', getJournalMetricHistory);
 
 // Scopus Citation Live Refresh & Diagnostics Routes
 router.get('/journal-sources/search', searchJournals);

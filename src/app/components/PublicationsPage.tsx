@@ -19,11 +19,13 @@ import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from './ui/dialog';
 import { Label } from './ui/label';
 import { useAuth } from '../contexts/AuthContext';
+import { useSystemConfig } from '../contexts/SystemConfigContext';
 import { useAcademicHierarchy } from '../hooks/useAcademicHierarchy';
 import { normalizeDepartmentName } from './FacultyDetailsPage';
 import { AppShell, PageHeader, StatCard } from './design-system';
 import { BulkUploadDialog } from './BulkUploadDialog';
 import { CitationsBulkUploadFlow } from './CitationsBulkUploadFlow';
+import { PublicationMetricsRefreshModal, MetricsRefreshJob } from './PublicationMetricsRefreshModal';
 import { ResponsiveContainer, BarChart, Bar, LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend } from 'recharts';
 
 export interface PublicationItem {
@@ -125,8 +127,11 @@ export function PublicationsPage({
   userRole: propRole
 }: PublicationsPageProps) {
   const { user, logout } = useAuth();
+  const { isSystemAdmin } = useSystemConfig();
   const token = propToken || user?.token || '';
   const currentRole = propRole || user?.role || 'faculty';
+  const [isMetricsRefreshModalOpen, setIsMetricsRefreshModalOpen] = useState(false);
+  const [activeMetricsRefreshJob, setActiveMetricsRefreshJob] = useState<MetricsRefreshJob | null>(null);
 
   // Filters
   const [selectedJournalType, setSelectedJournalType] = useState('all');
@@ -554,6 +559,25 @@ export function PublicationsPage({
   useEffect(() => {
     fetchPublications();
   }, [fetchPublications, refreshKey]);
+
+  // System Admin: check for active background Publication Metrics Refresh job across navigation
+  useEffect(() => {
+    if (!isSystemAdmin || !token) return;
+    let cancelled = false;
+    fetch(`${API_BASE}/api/publications/metrics-refresh/active`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!cancelled && json?.success && json.job) {
+          setActiveMetricsRefreshJob(json.job);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isSystemAdmin, token]);
 
   // Statistics calculation
   const stats = useMemo(() => {
@@ -1182,6 +1206,31 @@ export function PublicationsPage({
               <span>Upload Citations</span>
             </Button>
 
+            {isSystemAdmin && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsMetricsRefreshModalOpen(true)}
+                className="border-indigo-200 text-indigo-800 bg-indigo-50/70 hover:bg-indigo-100/70 text-xs font-semibold h-9 px-3.5 rounded-xl shadow-xs"
+                title="Refresh verified journal metrics and year-wise quartiles across all eligible publications"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 mr-1.5 text-indigo-700 ${
+                    activeMetricsRefreshJob &&
+                    ['pending', 'initializing', 'scanning_publications', 'identifying_journals', 'fetching_metrics', 'validating_responses', 'updating_database', 'generating_summary'].includes(activeMetricsRefreshJob.status)
+                      ? 'animate-spin'
+                      : ''
+                  }`}
+                />
+                <span>
+                  {activeMetricsRefreshJob &&
+                  ['pending', 'initializing', 'scanning_publications', 'identifying_journals', 'fetching_metrics', 'validating_responses', 'updating_database', 'generating_summary'].includes(activeMetricsRefreshJob.status)
+                    ? `Refreshing Metrics (${activeMetricsRefreshJob.journalsProcessed}/${activeMetricsRefreshJob.uniqueJournalsIdentified || '...'})`
+                    : 'Refresh Publication Metrics'}
+                </span>
+              </Button>
+            )}
+
             <Button
               size="sm"
               onClick={handleOpenAddModal}
@@ -1554,6 +1603,7 @@ export function PublicationsPage({
             >
               Reset Filters
             </Button>
+
             <Button
               size="sm"
               onClick={handleOpenAddModal}
@@ -4078,6 +4128,18 @@ export function PublicationsPage({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {isSystemAdmin && (
+        <PublicationMetricsRefreshModal
+          isOpen={isMetricsRefreshModalOpen}
+          onClose={() => setIsMetricsRefreshModalOpen(false)}
+          apiBase={API_BASE}
+          token={token}
+          activeJob={activeMetricsRefreshJob}
+          onJobStateChange={(job) => setActiveMetricsRefreshJob(job)}
+          onRefreshCompleted={() => setRefreshKey((k) => k + 1)}
+        />
+      )}
     </div>
   );
 

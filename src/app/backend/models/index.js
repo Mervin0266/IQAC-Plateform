@@ -52,6 +52,11 @@ const ModuleConfig = require('./ModuleConfig');
 const ConfigurationVersion = require('./ConfigurationVersion');
 const ConfigurationBackup = require('./ConfigurationBackup');
 const ScopusSource = require('./ScopusSource');
+const JournalMaster = require('./JournalMaster');
+const JournalMetricHistory = require('./JournalMetricHistory');
+const PublicationMetricsRefreshJob = require('./PublicationMetricsRefreshJob');
+const PublicationMetricsRefreshDetail = require('./PublicationMetricsRefreshDetail');
+const JournalMetricAuditLog = require('./JournalMetricAuditLog');
 const SavedReportConfig = require('./SavedReportConfig');
 const ReportHistory = require('./ReportHistory');
 const ReportSnapshot = require('./ReportSnapshot');
@@ -304,6 +309,20 @@ CurrencyRateHistory.belongsTo(User, { foreignKey: 'actorUserId', as: 'actor' });
 CurrencyRateOverride.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
 CurrencyRateOverride.belongsTo(User, { foreignKey: 'deactivatedBy', as: 'deactivator' });
 
+// Publication Metrics Refresh System Associations
+JournalMaster.belongsTo(ScopusSource, { foreignKey: 'scopusSourceRowId', as: 'scopusSource' });
+JournalMaster.hasMany(JournalMetricHistory, { foreignKey: 'journalId', as: 'metricsHistory', onDelete: 'CASCADE' });
+JournalMetricHistory.belongsTo(JournalMaster, { foreignKey: 'journalId', as: 'journal' });
+Publication.belongsTo(JournalMaster, { foreignKey: 'journalMasterId', as: 'journalMaster' });
+JournalMaster.hasMany(Publication, { foreignKey: 'journalMasterId', as: 'publications' });
+PublicationMetricsRefreshJob.belongsTo(User, { foreignKey: 'initiatedBy', as: 'initiator' });
+PublicationMetricsRefreshJob.hasMany(PublicationMetricsRefreshDetail, { foreignKey: 'refreshJobId', as: 'details', onDelete: 'CASCADE' });
+PublicationMetricsRefreshDetail.belongsTo(PublicationMetricsRefreshJob, { foreignKey: 'refreshJobId', as: 'job' });
+PublicationMetricsRefreshDetail.belongsTo(JournalMaster, { foreignKey: 'journalId', as: 'journal' });
+JournalMetricAuditLog.belongsTo(JournalMaster, { foreignKey: 'journalId', as: 'journal' });
+JournalMetricAuditLog.belongsTo(Publication, { foreignKey: 'publicationId', as: 'publication' });
+JournalMetricAuditLog.belongsTo(User, { foreignKey: 'updatedBy', as: 'actor' });
+
 module.exports = {
   User,
   Achievement,
@@ -369,6 +388,11 @@ module.exports = {
   ConfigurationVersion,
   ConfigurationBackup,
   ScopusSource,
+  JournalMaster,
+  JournalMetricHistory,
+  PublicationMetricsRefreshJob,
+  PublicationMetricsRefreshDetail,
+  JournalMetricAuditLog,
   SavedReportConfig,
   ReportHistory,
   ReportSnapshot,
