@@ -251,10 +251,11 @@ export function PublicationsPage({
       const data = await res.json();
       if (data.success) {
         setJournalMetricsData(data);
-        if (data.metrics?.scopusSourceId) {
-          setPublications(prev => prev.map(p => p.id === pubId ? { ...p, scopusSourceId: data.metrics.scopusSourceId } : p));
+        const pubPatch = data.publication || (data.metrics?.scopusSourceId ? { scopusSourceId: data.metrics.scopusSourceId } : null);
+        if (pubPatch) {
+          setPublications(prev => prev.map(p => p.id === pubId ? { ...p, ...pubPatch } : p));
           if (viewingPub && viewingPub.id === pubId) {
-            setViewingPub(prev => prev ? { ...prev, scopusSourceId: data.metrics.scopusSourceId } : prev);
+            setViewingPub(prev => prev ? { ...prev, ...pubPatch } : prev);
           }
         }
       } else {

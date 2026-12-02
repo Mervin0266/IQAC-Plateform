@@ -16,6 +16,7 @@ const {
   previewCitationCorrection,
   applyAuditedCitationCorrection,
   refreshQuartile,
+  refreshMissingQuartiles,
   refreshAllCitations,
   refreshSingleCitation,
   getCitationDiagnostics,
@@ -40,6 +41,7 @@ router.delete('/clear-all', authorize('admin', 'coordinator', 'hod'), requireMod
 // Scopus Citation Live Refresh & Diagnostics Routes
 router.get('/journal-sources/search', searchJournals);
 router.post('/journal-sources/refresh-all', authorize('admin', 'coordinator'), requireModuleEnabled('publications'), refreshAllJournalMetrics);
+router.post('/quartiles/refresh-missing', authorize('admin', 'coordinator'), requireModuleEnabled('publications'), refreshMissingQuartiles);
 router.post('/citations/refresh-all', authorize('admin', 'coordinator'), requireModuleEnabled('publications'), refreshAllCitations);
 router.get('/citations/diagnostics', authorize('admin', 'coordinator'), requireModuleEnabled('publications'), getCitationDiagnostics);
 router.post('/:id/refresh-citation', authorize('admin', 'coordinator', 'hod', 'faculty'), requireModuleEnabled('publications'), refreshSingleCitation);

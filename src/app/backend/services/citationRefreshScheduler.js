@@ -1,13 +1,15 @@
 'use strict';
 
-const { refreshDueCitations, refreshDueJournalMetrics } = require('./scopusService');
+const { refreshDueCitations, refreshDueJournalMetrics, refreshMissingQuartiles } = require('./scopusService');
 
 let isRefreshingCitations = false;
 let isRefreshingJournals = false;
+let isRefreshingQuartiles = false;
 let citationTimer = null;
 let journalTimer = null;
 let lastCitationRunSummary = null;
 let lastJournalRunSummary = null;
+let lastQuartileRunSummary = null;
 
 // Hourly check for due publication citations
 const CITATION_CHECK_INTERVAL_MS = 60 * 60 * 1000;
@@ -82,6 +84,37 @@ async function executeJournalMetricsRefreshSweep(batchLimit = 25) {
 }
 
 /**
+ * Backfills missing Scopus CiteScore Quartiles for un-enriched publications.
+ */
+async function executeQuartileRefreshSweep(batchLimit = 40) {
+  if (isRefreshingQuartiles) {
+    return {
+      running: true,
+      message: 'A quartile backfill sweep is currently in progress.'
+    };
+  }
+  isRefreshingQuartiles = true;
+  try {
+    const summary = await refreshMissingQuartiles(batchLimit);
+    lastQuartileRunSummary = {
+      ...summary,
+      executedAt: new Date().toISOString()
+    };
+    return lastQuartileRunSummary;
+  } catch (err) {
+    console.error('[QuartileScheduler] Error during quartile backfill sweep:', err.message);
+    lastQuartileRunSummary = {
+      success: false,
+      error: err.message,
+      executedAt: new Date().toISOString()
+    };
+    return lastQuartileRunSummary;
+  } finally {
+    isRefreshingQuartiles = false;
+  }
+}
+
+/**
  * Initializes the background schedulers for Scopus Weekly Citations and Monthly Journal Metrics.
  */
 function initCitationScheduler() {
@@ -89,23 +122,29 @@ function initCitationScheduler() {
     return;
   }
 
-  console.log('[CitationScheduler] Initializing Scopus Weekly Citation & Monthly Journal Metrics Schedulers...');
+  console.log('[CitationScheduler] Initializing Scopus Weekly Citation, Quartile Backfill & Monthly Journal Metrics Schedulers...');
 
-  // Run initial citation check 30 seconds after server startup
+  // Run initial citation & missing quartile check 30 seconds after server startup
   setTimeout(() => {
     executeCitationRefreshSweep(30).catch(err => {
       console.warn('[CitationScheduler] Initial boot citation sweep warning:', err.message);
+    });
+    executeQuartileRefreshSweep(40).catch(err => {
+      console.warn('[QuartileScheduler] Initial boot quartile sweep warning:', err.message);
     });
     executeJournalMetricsRefreshSweep(15).catch(err => {
       console.warn('[JournalScheduler] Initial boot journal sweep warning:', err.message);
     });
   }, 30000);
 
-  // Periodic hourly check for due publication citations
+  // Periodic hourly check for due publication citations and missing quartiles
   if (!citationTimer) {
     citationTimer = setInterval(() => {
       executeCitationRefreshSweep(50).catch(err => {
         console.warn('[CitationScheduler] Scheduled citation sweep warning:', err.message);
+      });
+      executeQuartileRefreshSweep(40).catch(err => {
+        console.warn('[QuartileScheduler] Scheduled quartile sweep warning:', err.message);
       });
     }, CITATION_CHECK_INTERVAL_MS);
   }
@@ -142,6 +181,11 @@ function getSchedulerStatus() {
       isRunning: isRefreshingJournals,
       intervalHours: 6,
       lastRun: lastJournalRunSummary
+    },
+    quartileScheduler: {
+      isRunning: isRefreshingQuartiles,
+      intervalHours: 1,
+      lastRun: lastQuartileRunSummary
     }
   };
 }
@@ -151,5 +195,6 @@ module.exports = {
   stopCitationScheduler,
   executeCitationRefreshSweep,
   executeJournalMetricsRefreshSweep,
+  executeQuartileRefreshSweep,
   getSchedulerStatus
 };

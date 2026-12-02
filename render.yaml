@@ -15,6 +15,10 @@ services:
         sync: false
       - key: EXCHANGERATE_API_KEY
         sync: false
+      - key: ELSEVIER_API_KEY
+        sync: false
+      - key: ELSEVIER_INSTTOKEN
+        sync: false
 
   - type: cron
     name: iqac-currency-daily-refresh

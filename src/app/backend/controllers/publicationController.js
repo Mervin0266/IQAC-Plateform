@@ -2891,7 +2891,7 @@ exports.refreshPublicationJournalMetrics = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Publication not found.' });
     }
 
-    const { retrieveJournalMetrics } = require('../services/scopusService');
+    const { retrieveJournalMetrics, enrichPublicationQuartile } = require('../services/scopusService');
     const metrics = await retrieveJournalMetrics({
       scopusSourceId: pub.scopusSourceId,
       issn: pub.issn,
@@ -2903,11 +2903,14 @@ exports.refreshPublicationJournalMetrics = async (req, res) => {
       await pub.save();
     }
 
+    const updatedPub = await enrichPublicationQuartile(pub.id);
+
     return res.json({
       success: true,
       message: `Journal metrics refreshed for "${metrics.sourceTitle || pub.journalName}".`,
       publicationId: pub.id,
       journalName: pub.journalName,
+      publication: updatedPub || pub,
       metrics
     });
   } catch (error) {
@@ -2917,22 +2920,44 @@ exports.refreshPublicationJournalMetrics = async (req, res) => {
 };
 
 /**
- * Administrator / Coordinator batch refresh for all unique journal sources.
+ * Administrator / Coordinator batch refresh for all unique journal sources + missing quartiles.
  * @route POST /api/publications/journal-sources/refresh-all
  */
 exports.refreshAllJournalMetrics = async (req, res) => {
   try {
-    const { refreshDueJournalMetrics } = require('../services/scopusService');
+    const { refreshDueJournalMetrics, refreshMissingQuartiles } = require('../services/scopusService');
     const batchLimit = parseInt(req.body?.limit || req.query?.limit || 25, 10);
     const result = await refreshDueJournalMetrics({ forceAll: true, batchLimit });
+    const quartileBackfill = await refreshMissingQuartiles(batchLimit);
     return res.json({
       success: true,
-      message: `Refreshed ${result.refreshedCount || 0} journal sources.`,
-      result
+      message: `Refreshed ${result.refreshedCount || 0} journal sources and enriched ${quartileBackfill.enrichedCount || 0} missing quartiles.`,
+      result,
+      quartileBackfill
     });
   } catch (error) {
     console.error('refreshAllJournalMetrics error:', error);
     return res.status(500).json({ success: false, message: error.message || 'Failed to refresh journal metrics.' });
+  }
+};
+
+/**
+ * Backfill missing Scopus CiteScore quartiles across un-enriched publications.
+ * @route POST /api/publications/quartiles/refresh-missing
+ */
+exports.refreshMissingQuartiles = async (req, res) => {
+  try {
+    const { refreshMissingQuartiles } = require('../services/scopusService');
+    const limit = parseInt(req.body?.limit || req.query?.limit || 50, 10);
+    const result = await refreshMissingQuartiles(limit);
+    return res.json({
+      success: Boolean(result.success),
+      message: `Quartile backfill processed ${result.processedCount || 0} publications (${result.enrichedCount || 0} enriched).`,
+      result
+    });
+  } catch (error) {
+    console.error('refreshMissingQuartiles error:', error);
+    return res.status(500).json({ success: false, message: error.message || 'Failed to refresh missing quartiles.' });
   }
 };
 

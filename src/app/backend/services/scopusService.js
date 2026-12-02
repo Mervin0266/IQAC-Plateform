@@ -4,6 +4,22 @@ const { Op } = require('sequelize');
 const { ScopusSource, Publication, PublicationCitationSnapshot, CitationYearlyDetail, PublicationFaculty, Faculty } = require('../models');
 
 /**
+ * Builds authenticated headers for Elsevier APIs, including optional institutional token
+ * (ELSEVIER_INSTTOKEN) required on some cloud-hosted IPs.
+ */
+function buildElsevierHeaders(apiKey) {
+  const headers = {
+    'X-ELS-APIKey': apiKey,
+    'Accept': 'application/json'
+  };
+  const instToken = (process.env.ELSEVIER_INSTTOKEN || '').trim();
+  if (instToken) {
+    headers['X-ELS-Insttoken'] = instToken;
+  }
+  return headers;
+}
+
+/**
  * Normalizes DOI string by removing URL prefixes and trimming whitespace.
  */
 function normalizeDoi(val) {
@@ -107,10 +123,7 @@ async function lookupScopusCitations({ doi, title, publicationYear, eid }) {
 
     const response = await fetch(url, {
       method: 'GET',
-      headers: {
-        'X-ELS-APIKey': apiKey,
-        'Accept': 'application/json'
-      },
+      headers: buildElsevierHeaders(apiKey),
       signal: controller.signal
     });
     clearTimeout(timeout);
@@ -260,7 +273,7 @@ async function lookupPublicationAnnualCitations({ scopusEid, doi }) {
     // Call Series A: All citations
     const resAll = await fetch(`${baseUrl}?${param}`, {
       method: 'GET',
-      headers: { 'X-ELS-APIKey': apiKey, 'Accept': 'application/json' },
+      headers: buildElsevierHeaders(apiKey),
       signal: controller.signal
     });
 
@@ -291,7 +304,7 @@ async function lookupPublicationAnnualCitations({ scopusEid, doi }) {
     try {
       const resExSelf = await fetch(`${baseUrl}?${param}&citation=exclude-self`, {
         method: 'GET',
-        headers: { 'X-ELS-APIKey': apiKey, 'Accept': 'application/json' }
+        headers: buildElsevierHeaders(apiKey)
       });
       if (resExSelf.ok) {
         dataExSelf = await resExSelf.json();
@@ -557,7 +570,7 @@ async function searchJournalCandidates(queryText) {
   try {
     const res = await fetch(url, {
       method: 'GET',
-      headers: { 'X-ELS-APIKey': apiKey, 'Accept': 'application/json' }
+      headers: buildElsevierHeaders(apiKey)
     });
     if (!res.ok) return [];
 
@@ -625,7 +638,7 @@ async function retrieveJournalMetrics({ scopusSourceId, issn, journalTitle }) {
 
     const response = await fetch(apiUrl, {
       method: 'GET',
-      headers: { 'X-ELS-APIKey': apiKey, 'Accept': 'application/json' },
+      headers: buildElsevierHeaders(apiKey),
       signal: controller.signal
     });
     clearTimeout(timeout);
@@ -802,10 +815,15 @@ async function retrieveJournalMetrics({ scopusSourceId, issn, journalTitle }) {
     // Monthly refresh: next refresh is 30 days later
     const nextRefreshAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
-    // Save or update central ScopusSource table
+    // Save or update central ScopusSource table cleanly (avoids duplicate rows when scopusSourceId has no unique index)
     let savedSource = null;
     try {
-      [savedSource] = await ScopusSource.upsert({
+      const existingSource = await ScopusSource.findOne({
+        where: foundSourceId
+          ? { scopusSourceId: foundSourceId }
+          : (foundIssn ? { issn: foundIssn } : { sourceTitle })
+      });
+      const sourcePayload = {
         scopusSourceId: foundSourceId,
         sourceTitle,
         issn: foundIssn,
@@ -821,7 +839,12 @@ async function retrieveJournalMetrics({ scopusSourceId, issn, journalTitle }) {
         lastFetchedAt: new Date(),
         nextRefreshAt,
         lastRefreshStatus: 'Available'
-      }, { returning: true });
+      };
+      if (existingSource) {
+        savedSource = await existingSource.update(sourcePayload);
+      } else {
+        savedSource = await ScopusSource.create(sourcePayload);
+      }
     } catch (upsertErr) {
       console.warn('[ScopusService] Error updating ScopusSource record:', upsertErr.message);
     }
@@ -868,15 +891,21 @@ async function retrieveJournalMetrics({ scopusSourceId, issn, journalTitle }) {
  * Core lookup function for Journal Scopus CiteScore and Quartiles.
  * Reuses central ScopusSource cache table.
  */
-async function lookupJournalCiteScore({ issn, journalTitle, targetYear }) {
+async function lookupJournalCiteScore({ issn, journalTitle, targetYear, scopusSourceId }) {
   const normIssn = normalizeIssn(issn);
   const cleanTitle = journalTitle ? String(journalTitle).trim() : '';
+  const cleanSourceId = scopusSourceId ? String(scopusSourceId).trim() : null;
   const searchYear = targetYear ? parseInt(String(targetYear).match(/\b(19\d\d|20\d\d)\b/)?.[1] || '', 10) : null;
 
   // 1. Check local ScopusSource table
   try {
     let cachedSource = null;
-    if (normIssn) {
+    if (cleanSourceId) {
+      cachedSource = await ScopusSource.findOne({
+        where: { scopusSourceId: cleanSourceId }
+      });
+    }
+    if (!cachedSource && normIssn) {
       cachedSource = await ScopusSource.findOne({
         where: {
           [Op.or]: [
@@ -921,7 +950,7 @@ async function lookupJournalCiteScore({ issn, journalTitle, targetYear }) {
   }
 
   // 2. Fetch fresh journal metrics from Elsevier
-  const res = await retrieveJournalMetrics({ issn: normIssn, journalTitle: cleanTitle });
+  const res = await retrieveJournalMetrics({ scopusSourceId: cleanSourceId, issn: normIssn, journalTitle: cleanTitle });
   if (res.success && res.citeScoresByYear) {
     const yearInfo = selectYearData(res.citeScoresByYear, searchYear);
     return {
@@ -996,6 +1025,7 @@ async function enrichPublicationQuartile(publicationId) {
     }
 
     const res = await lookupJournalCiteScore({
+      scopusSourceId: pub.scopusSourceId,
       issn: pub.issn,
       journalTitle: pub.journalName,
       targetYear: pub.publicationYear || pub.academicYear
@@ -1221,7 +1251,7 @@ async function getScopusDiagnosticStatus() {
     const testDoi = '10.1016/j.future.2019.05.024';
     const res = await fetch(`https://api.elsevier.com/content/search/scopus?query=DOI(${encodeURIComponent(testDoi)})&count=1`, {
       method: 'GET',
-      headers: { 'X-ELS-APIKey': apiKey, 'Accept': 'application/json' }
+      headers: buildElsevierHeaders(apiKey)
     });
     endpoints.search = {
       status: res.status,
@@ -1236,7 +1266,7 @@ async function getScopusDiagnosticStatus() {
   try {
     const res = await fetch(`https://api.elsevier.com/content/abstract/doi/10.1016/j.future.2019.05.024`, {
       method: 'GET',
-      headers: { 'X-ELS-APIKey': apiKey, 'Accept': 'application/json' }
+      headers: buildElsevierHeaders(apiKey)
     });
     endpoints.abstractRetrieval = {
       status: res.status,
@@ -1251,7 +1281,7 @@ async function getScopusDiagnosticStatus() {
   try {
     const res = await fetch(`https://api.elsevier.com/content/abstract/citations?scopus_id=85065549688`, {
       method: 'GET',
-      headers: { 'X-ELS-APIKey': apiKey, 'Accept': 'application/json' }
+      headers: buildElsevierHeaders(apiKey)
     });
     endpoints.citationOverview = {
       status: res.status,
@@ -1266,7 +1296,7 @@ async function getScopusDiagnosticStatus() {
   try {
     const res = await fetch(`https://api.elsevier.com/content/serial/title?title=Future%20Generation%20Computer%20Systems&view=CITESCORE`, {
       method: 'GET',
-      headers: { 'X-ELS-APIKey': apiKey, 'Accept': 'application/json' }
+      headers: buildElsevierHeaders(apiKey)
     });
     endpoints.serialTitleCiteScore = {
       status: res.status,
@@ -1289,6 +1319,82 @@ async function getScopusDiagnosticStatus() {
   };
 }
 
+/**
+ * Backfills Scopus CiteScore Quartiles for existing publications missing quartile values
+ * (using cached ScopusSource records first, then Elsevier Serial Title API).
+ */
+async function refreshMissingQuartiles(batchLimit = 40) {
+  try {
+    const candidates = await Publication.findAll({
+      where: {
+        [Op.and]: [
+          {
+            [Op.or]: [
+              { quartile: null },
+              { quartile: '' }
+            ]
+          },
+          {
+            [Op.or]: [
+              { quartileStatus: null },
+              { quartileStatus: { [Op.in]: ['Pending', 'Not Available', 'Lookup Failed'] } }
+            ]
+          },
+          {
+            [Op.or]: [
+              { scopusSourceId: { [Op.ne]: null } },
+              { issn: { [Op.ne]: null } },
+              { journalName: { [Op.ne]: null } }
+            ]
+          }
+        ]
+      },
+      limit: batchLimit,
+      order: [['updatedAt', 'ASC']]
+    });
+
+    if (candidates.length === 0) {
+      return {
+        success: true,
+        processedCount: 0,
+        enrichedCount: 0,
+        failedCount: 0,
+        message: 'All eligible publications already have quartile classifications.'
+      };
+    }
+
+    let enrichedCount = 0;
+    let failedCount = 0;
+    for (const pub of candidates) {
+      try {
+        const updated = await enrichPublicationQuartile(pub.id);
+        if (updated && updated.quartile) {
+          enrichedCount++;
+        } else {
+          failedCount++;
+        }
+      } catch (err) {
+        failedCount++;
+      }
+      await new Promise(resolve => setTimeout(resolve, 150));
+    }
+
+    return {
+      success: true,
+      processedCount: candidates.length,
+      enrichedCount,
+      failedCount,
+      completedAt: new Date().toISOString()
+    };
+  } catch (err) {
+    console.error('[QuartileRefresh] Error in refreshMissingQuartiles:', err.message);
+    return {
+      success: false,
+      error: err.message
+    };
+  }
+}
+
 module.exports = {
   normalizeIssn,
   normalizeDoi,
@@ -1303,5 +1409,6 @@ module.exports = {
   enrichPublicationQuartile,
   refreshDueCitations,
   refreshDueJournalMetrics,
+  refreshMissingQuartiles,
   getScopusDiagnosticStatus
 };
