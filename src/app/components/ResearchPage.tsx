@@ -34,7 +34,7 @@ interface ResearchPageProps {
 
 export function ResearchPage({ onNavigate, currentPage }: ResearchPageProps) {
   const { user } = useAuth();
-  const { rate } = useExchangeRate();
+  const { rate, rateInfo } = useExchangeRate();
   const [isReportGeneratorOpen, setIsReportGeneratorOpen] = useState(false);
   
   // Navigation sync helper
@@ -764,7 +764,9 @@ export function ResearchPage({ onNavigate, currentPage }: ResearchPageProps) {
             {
               label: 'USD Equivalent Valuation',
               value: extUsd,
-              subtext: `Converted at ₹${rate || 84}/USD effective exchange rate`
+              subtext: rate
+                ? `Converted at ₹${Number(rate).toFixed(2)}/USD (${rateInfo.isOverrideActive ? 'Admin Override' : 'ExchangeRate-API'})`
+                : 'Central USD/INR exchange rate currently unavailable'
             },
             {
               label: 'Sanctioned Research Projects',
@@ -821,7 +823,9 @@ export function ResearchPage({ onNavigate, currentPage }: ResearchPageProps) {
             {
               label: 'USD Converted Value',
               value: consultUsd,
-              subtext: `Converted at ₹${rate || 84}/USD effective exchange rate`
+              subtext: rate
+                ? `Converted at ₹${Number(rate).toFixed(2)}/USD (${rateInfo.isOverrideActive ? 'Admin Override' : 'ExchangeRate-API'})`
+                : 'Central USD/INR exchange rate currently unavailable'
             },
             {
               label: 'Executed Industry Contracts',

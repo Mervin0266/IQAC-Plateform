@@ -820,7 +820,7 @@ export function SponsoredResearchPage({
                   title="Click to view or configure USD conversion rate"
                 >
                   <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>1 USD = ₹{Number(rate).toFixed(2)}</span>
+                  <span>{rate ? `1 USD = ₹${Number(rate).toFixed(2)}` : 'FX Rate Unavailable'}</span>
                 </Button>
                 <Button
                   variant="outline"

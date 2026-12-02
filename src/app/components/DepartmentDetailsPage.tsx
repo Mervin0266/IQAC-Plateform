@@ -120,6 +120,7 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
       setFetchError(null);
       const baseUrl = getApiBaseUrl();
       const res = await fetch(`${baseUrl}/api/departments`, {
+        cache: 'no-store',
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
@@ -481,8 +482,9 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
           prev.map(d => (d.id === editingDept.id ? { ...d, ...updatedDept } : d))
         );
 
-        // Refresh verified department data from API
+        // Refresh verified department data from API and notify shared hierarchy consumers
         await fetchDepartments();
+        window.dispatchEvent(new Event('iqac:config-updated'));
 
         // Close dialog and clear state only after confirmed persistence
         setIsAddModalOpen(false);
@@ -495,19 +497,80 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
         setIsSubmitting(false);
       }
     } else {
-      // Preserve existing Add behavior per non-regression rules
-      const newD: Department = {
-        id: `dept-${Date.now()}`,
-        ...formData
+      // Create new department cleanly via API
+      if (formData.hodEmail?.trim()) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.hodEmail.trim())) {
+          setEditError('Please enter a valid HOD email address.');
+          return;
+        }
+      }
+
+      const payload = {
+        code: formData.code.trim().toUpperCase(),
+        name: formData.name.trim(),
+        hodName: formData.hodName?.trim() || null,
+        hodEmail: formData.hodEmail?.trim() || null,
+        establishedYear: formData.establishedYear ? Number(formData.establishedYear) : null,
+        phone: formData.phone?.trim() || null,
+        description: formData.description?.trim() || null,
+        status: formData.status || 'Active'
       };
-      setDepartments([...departments, newD]);
-      setIsAddModalOpen(false);
-      setEditingDept(null);
+
+      const token = user?.token || localStorage.getItem('token') || '';
+      if (!token) {
+        setEditError('Authentication session expired. Please log in again.');
+        return;
+      }
+
+      try {
+        setIsSubmitting(true);
+        setEditError(null);
+
+        const baseUrl = getApiBaseUrl();
+        const res = await fetch(`${baseUrl}/api/departments`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.success) {
+          setEditError(data?.message || `Failed to create department (HTTP ${res.status})`);
+          return;
+        }
+
+        await fetchDepartments();
+        window.dispatchEvent(new Event('iqac:config-updated'));
+        setIsAddModalOpen(false);
+        setEditingDept(null);
+        setEditError(null);
+      } catch (err: any) {
+        console.error('Create department error:', err);
+        setEditError(err.message || 'Network error occurred while creating department. Please try again.');
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
   // Delete Department
-  const handleDeleteDepartment = (id: string) => {
+  const handleDeleteDepartment = async (id: string) => {
+    const token = user?.token || localStorage.getItem('token') || '';
+    if (token) {
+      try {
+        const baseUrl = getApiBaseUrl();
+        await fetch(`${baseUrl}/api/departments/${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        window.dispatchEvent(new Event('iqac:config-updated'));
+      } catch (err) {
+        console.error('Delete department error:', err);
+      }
+    }
     setDepartments(prev => prev.filter(d => d.id !== id));
     setDeletingId(null);
   };
@@ -996,18 +1059,45 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
 
                   <div className="px-5 py-3 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
                     <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                      <CheckCircle2 className="w-3 h-3" /> Active
+                      <CheckCircle2 className="w-3 h-3" /> {dept.status}
                     </span>
 
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setViewingDept(dept)}
-                      className="h-7 text-xs text-blue-600 hover:text-blue-800 font-semibold p-0 flex items-center gap-1"
-                    >
-                      <span>View Profile</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Button>
+                    <div className="flex items-center gap-3">
+                      {isAdminOrCoordinator && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditingDept(dept);
+                            setEditError(null);
+                            setFormData({
+                              code: dept.code,
+                              name: dept.name,
+                              hodName: dept.hodName || '',
+                              hodEmail: dept.hodEmail || '',
+                              establishedYear: dept.establishedYear || 2024,
+                              phone: dept.phone || '',
+                              description: dept.description || '',
+                              status: dept.status
+                            });
+                            setIsAddModalOpen(true);
+                          }}
+                          className="h-7 text-xs text-slate-600 hover:text-blue-600 font-semibold p-0 flex items-center gap-1"
+                        >
+                          <Edit className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setViewingDept(dept)}
+                        className="h-7 text-xs text-blue-600 hover:text-blue-800 font-semibold p-0 flex items-center gap-1"
+                      >
+                        <span>View Profile</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
                   </div>
                 </Card>
               ))}
@@ -1080,7 +1170,7 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
             </div>
           )}
 
-          <form onSubmit={handleSaveDepartment} className="space-y-4 pt-2 text-xs">
+          <form noValidate onSubmit={handleSaveDepartment} className="space-y-4 pt-2 text-xs">
             <div className="grid grid-cols-3 gap-3">
               <div className="col-span-1">
                 <Label className="text-xs font-semibold text-slate-700 mb-1 block">Code *</Label>
@@ -1310,7 +1400,10 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
         isOpen={isBulkUploadOpen}
         onClose={() => setIsBulkUploadOpen(false)}
         token={user?.token || ''}
-        onSuccess={fetchDepartments}
+        onSuccess={async () => {
+          await fetchDepartments();
+          window.dispatchEvent(new Event('iqac:config-updated'));
+        }}
         uploadType="departments"
       />
 

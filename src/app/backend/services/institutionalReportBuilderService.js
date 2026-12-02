@@ -59,6 +59,11 @@ const {
   calculateAcademicYearMetrics,
   buildDepartmentRegistry
 } = require('./departmentalAggregationService');
+const {
+  getCurrencySnapshot,
+  convertINRLakhsToUSD,
+  formatCurrency
+} = require('./currencyRateService');
 
 const DEFAULT_ACADEMIC_YEARS = [
   '2026-27',
@@ -1455,10 +1460,47 @@ async function calculateReportAnalytics(config = {}, userScope = {}, currentUser
 
   const approvalStatus = config.approvalStatus || config.status || 'Verified';
 
+  // Capture one immutable centralized USD/INR currency snapshot for the entire report
+  const currencySnapshot = await getCurrencySnapshot().catch(() => ({
+    baseCurrency: 'USD',
+    targetCurrency: 'INR',
+    exchangeRate: null,
+    effectiveSource: 'unavailable',
+    provider: 'exchangerate-api',
+    providerUpdatedAt: null,
+    fetchedAt: null,
+    nextUpdateAt: null,
+    status: 'unavailable',
+    isOverrideActive: false,
+    overrideReason: null,
+    overrideExpiresAt: null,
+    capturedAt: new Date().toISOString(),
+    available: false
+  }));
+
+  const fxRate = currencySnapshot?.exchangeRate && Number(currencySnapshot.exchangeRate) > 0
+    ? Number(currencySnapshot.exchangeRate)
+    : null;
+
+  const consultancyRevenueUsdObj = fxRate ? convertINRLakhsToUSD(consultancyTotalRevenueLakhs, fxRate, 2) : null;
+  const sponsoredSanctionedUsdObj = fxRate ? convertINRLakhsToUSD(sponsoredSanctionedFundingLakhs, fxRate, 2) : null;
+  const externalFundingTotalUsdObj = fxRate ? convertINRLakhsToUSD(totalExternalResearchFundingLakhs, fxRate, 2) : null;
+
+  const consultancyUsdFormatted = consultancyRevenueUsdObj
+    ? formatCurrency(consultancyRevenueUsdObj.amountUsd, 'USD', { compact: true })
+    : 'USD Rate Unavailable';
+  const sponsoredFundingUsdFormatted = sponsoredSanctionedUsdObj
+    ? formatCurrency(sponsoredSanctionedUsdObj.amountUsd, 'USD', { compact: true })
+    : 'USD Rate Unavailable';
+  const externalFundingUsdFormatted = externalFundingTotalUsdObj
+    ? formatCurrency(externalFundingTotalUsdObj.amountUsd, 'USD', { compact: true })
+    : 'USD Rate Unavailable';
+
   const reportData = {
     snapshotId,
     reportType,
     outputFormat,
+    currencySnapshot,
     meta: {
       reportType,
       outputFormat,
@@ -1477,7 +1519,8 @@ async function calculateReportAnalytics(config = {}, userScope = {}, currentUser
       facultyFilterActive: isFacultyFilterActive,
       facultyFilterCount: uniqueFacultyList.length,
       generatedAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-      totalPages: pages.length
+      totalPages: pages.length,
+      currencySnapshot
     },
     metrics: {
       faculty: {
@@ -1530,19 +1573,27 @@ async function calculateReportAnalytics(config = {}, userScope = {}, currentUser
       consultancy: {
         projectsCount: allConsultancy.length,
         totalRevenueLakhs: consultancyTotalRevenueLakhs,
-        contractValueLakhs: consultancyContractValueLakhs
+        contractValueLakhs: consultancyContractValueLakhs,
+        totalRevenueUsd: consultancyRevenueUsdObj ? consultancyRevenueUsdObj.amountUsd : null,
+        totalRevenueUsdFormatted: consultancyUsdFormatted
       },
       sponsoredResearch: {
         projectsCount: allSponsored.length,
         totalFundingLakhs: sponsoredSanctionedFundingLakhs,
         sanctionedFundingLakhs: sponsoredSanctionedFundingLakhs,
-        receivedFundingLakhs: sponsoredReceivedFundingLakhs
+        receivedFundingLakhs: sponsoredReceivedFundingLakhs,
+        sanctionedFundingUsd: sponsoredSanctionedUsdObj ? sponsoredSanctionedUsdObj.amountUsd : null,
+        sanctionedFundingUsdFormatted: sponsoredFundingUsdFormatted
       },
       externalFunding: {
         totalFundingLakhs: totalExternalResearchFundingLakhs,
         formattedTotal: formatCurrencyFromLakhs(totalExternalResearchFundingLakhs),
         consultancyRevenueLakhs: consultancyTotalRevenueLakhs,
-        sponsoredSanctionedLakhs: sponsoredSanctionedFundingLakhs
+        sponsoredSanctionedLakhs: sponsoredSanctionedFundingLakhs,
+        totalFundingUsd: externalFundingTotalUsdObj ? externalFundingTotalUsdObj.amountUsd : null,
+        totalFundingUsdFormatted: externalFundingUsdFormatted,
+        exchangeRate: fxRate,
+        exchangeRateSource: currencySnapshot.effectiveSource
       },
       placements: {
         eligibleStudents,
@@ -1585,8 +1636,12 @@ async function calculateReportAnalytics(config = {}, userScope = {}, currentUser
       sponsoredFundingCr: Number((sponsoredSanctionedFundingLakhs / 100).toFixed(2)),
       sponsoredCount: allSponsored.length,
       sponsoredFundingLakhs: sponsoredSanctionedFundingLakhs,
+      sponsoredFundingUsdFormatted,
       consultancyLakhs: consultancyTotalRevenueLakhs,
       consultancyCount: allConsultancy.length,
+      consultancyUsdFormatted,
+      externalFundingUsdFormatted,
+      currencySnapshot,
       patentsCount: allPatents.length,
       patentsGranted,
       patentsPublished,
@@ -1668,6 +1723,7 @@ async function calculateReportAnalytics(config = {}, userScope = {}, currentUser
       institution: 'CHRIST (Deemed to be University), Bengaluru',
       auditStatus: 'IQAC Certified Verified Extract',
       schemaVersion: '2.0',
+      currencySnapshot,
       recordCounts: {
         faculty: uniqueFacultyList.length,
         publications: totalPublications,

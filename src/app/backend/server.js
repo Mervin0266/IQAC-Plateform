@@ -196,6 +196,8 @@ app.use('/api/schools', require('./routes/schools'));
 app.use('/api/program-levels', require('./routes/programLevels'));
 app.use('/api/courses', require('./routes/courses'));
 app.use('/api/hierarchy', require('./routes/hierarchy'));
+app.use('/api/currency', require('./routes/currency'));
+app.use('/api/admin/currency', require('./routes/adminCurrency'));
 app.use('/api/system', require('./routes/system'));
 app.use('/api/admin', require('./routes/systemAdmin'));
 app.use('/api/research-reports', require('./routes/researchReports'));
@@ -308,6 +310,14 @@ const startServer = async () => {
         initCitationScheduler();
       } catch (schedErr) {
         console.warn('⚠️ Citation background scheduler init notice:', schedErr.message);
+      }
+
+      // Initialize Optional In-Process Currency Scheduler (production uses Render Cron Job `npm run refresh-currency`)
+      try {
+        const { initCurrencyScheduler } = require('./services/currencyRefreshScheduler');
+        initCurrencyScheduler();
+      } catch (currSchedErr) {
+        console.warn('⚠️ Currency scheduler init notice:', currSchedErr.message);
       }
     });
   } catch (error) {

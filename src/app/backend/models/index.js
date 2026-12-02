@@ -56,6 +56,9 @@ const SavedReportConfig = require('./SavedReportConfig');
 const ReportHistory = require('./ReportHistory');
 const ReportSnapshot = require('./ReportSnapshot');
 const ExchangeRate = require('./ExchangeRate');
+const CurrencyRateState = require('./CurrencyRateState');
+const CurrencyRateHistory = require('./CurrencyRateHistory');
+const CurrencyRateOverride = require('./CurrencyRateOverride');
 const CustomDashboard = require('./CustomDashboard');
 const CustomMetric = require('./CustomMetric');
 const AnalyticsPreset = require('./AnalyticsPreset');
@@ -296,6 +299,11 @@ ReportHistory.belongsTo(User, { foreignKey: 'createdBy', as: 'generator' });
 User.hasMany(ReportSnapshot, { foreignKey: 'createdBy', as: 'reportSnapshots' });
 ReportSnapshot.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
 
+// Central Currency Management Associations
+CurrencyRateHistory.belongsTo(User, { foreignKey: 'actorUserId', as: 'actor' });
+CurrencyRateOverride.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+CurrencyRateOverride.belongsTo(User, { foreignKey: 'deactivatedBy', as: 'deactivator' });
+
 module.exports = {
   User,
   Achievement,
@@ -365,6 +373,9 @@ module.exports = {
   ReportHistory,
   ReportSnapshot,
   ExchangeRate,
+  CurrencyRateState,
+  CurrencyRateHistory,
+  CurrencyRateOverride,
   CustomDashboard,
   CustomMetric,
   AnalyticsPreset

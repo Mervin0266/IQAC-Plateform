@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Badge } from './ui/badge';
 import { FileSpreadsheet, AlertTriangle, CheckCircle, UploadCloud, Info, Download, RefreshCw, Edit2, X, AlertCircle, ExternalLink, FolderOpen, FolderPlus, FolderUp, FilePlus, Eye, Award, FileText } from 'lucide-react';
 import { useAcademicHierarchy } from '../hooks/useAcademicHierarchy';
-import { normalizeDepartmentName, normalizeDesignationName } from './FacultyDetailsPage';
+import { normalizeAcademicYear, normalizeDepartmentName, normalizeDesignationName } from './FacultyDetailsPage';
 import { CitationsBulkUploadFlow } from './CitationsBulkUploadFlow';
 import { validateBulkFilename } from '../utils/publicationFilenameValidator';
 
@@ -1693,7 +1693,12 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
     } else if (isStudent) {
       missing = STUDENT_REQUIRED.filter(field => !headers.includes(field));
     } else if (isDepartment) {
-      missing = DEPARTMENT_REQUIRED.filter(field => !headers.includes(field));
+      missing = DEPARTMENT_REQUIRED.filter(field => !headers.some(h => {
+        const cleanH = h.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (field === 'Code') return cleanH === 'code' || cleanH === 'departmentcode' || cleanH === 'deptcode';
+        if (field === 'Name') return cleanH === 'name' || cleanH === 'departmentname' || cleanH === 'department';
+        return cleanH === field.toLowerCase().replace(/[^a-z0-9]/g, '');
+      }));
     } else if (isPlacement) {
       if (selectedPlacementType === 'internship') {
         const lowerHeaders = headers.map(h => h.toLowerCase().trim());
@@ -1761,7 +1766,10 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
                   title: note,
                   reportDetails: note,
                   status: 'Pending',
-                  pendingNotes: note
+                  pendingNotes: note,
+                  _hasExplicitAcademicYear: false,
+                  _hasExplicitCampus: false,
+                  _hasExplicitSchool: false
                 });
               });
             } else if (lowerHeader.includes('departmental events')) {
@@ -1776,7 +1784,10 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
                 activityCategory: cat,
                 title: `${cat} - ${cellVal}`,
                 reportDetails: cellVal,
-                status: 'Completed'
+                status: 'Completed',
+                _hasExplicitAcademicYear: false,
+                _hasExplicitCampus: false,
+                _hasExplicitSchool: false
               });
             }
           });
@@ -2105,18 +2116,28 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
               default: record[header] = cleanVal;
             }
           } else if (isDepartment) {
-            // Map CSV headers to department backend field names
+            // Map CSV headers to department backend field names (case-insensitive & alias-aware)
             const rawVal = val !== undefined && val !== null ? String(val).trim() : '';
             const cleanVal = ['nil', 'n/a', 'na', 'null', '-', '--', 'none'].includes(rawVal.toLowerCase()) ? '' : rawVal;
-            switch (header) {
-              case 'Code':             record['code'] = cleanVal; break;
-              case 'Name':             record['name'] = cleanVal; break;
-              case 'HOD Name':         record['hodName'] = cleanVal; break;
-              case 'HOD Email':        record['hodEmail'] = cleanVal; break;
-              case 'Established Year': record['establishedYear'] = parseInt(cleanVal) || null; break;
-              case 'Phone':            record['phone'] = cleanVal; break;
-              case 'Description':      record['description'] = cleanVal; break;
-              default: record[header] = cleanVal;
+            const cleanH = header.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (cleanH === 'code' || cleanH === 'departmentcode' || cleanH === 'deptcode') {
+              record['code'] = cleanVal.toUpperCase();
+            } else if (cleanH === 'name' || cleanH === 'departmentname' || cleanH === 'department') {
+              record['name'] = cleanVal;
+            } else if (cleanH === 'hodname' || cleanH === 'hod' || cleanH === 'headofdepartment' || cleanH === 'departmenthead') {
+              record['hodName'] = cleanVal;
+            } else if (cleanH === 'hodemail' || cleanH === 'hodmail' || cleanH === 'email') {
+              record['hodEmail'] = cleanVal;
+            } else if (cleanH === 'establishedyear' || cleanH === 'established') {
+              record['establishedYear'] = parseInt(cleanVal, 10) || null;
+            } else if (cleanH === 'phone' || cleanH === 'contactphone') {
+              record['phone'] = cleanVal;
+            } else if (cleanH === 'description' || cleanH === 'overview') {
+              record['description'] = cleanVal;
+            } else if (cleanH === 'status') {
+              record['status'] = cleanVal || 'Active';
+            } else {
+              record[header] = cleanVal;
             }
           } else if (isPlacement) {
             const lh = header.toLowerCase().trim();
@@ -2163,18 +2184,39 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
               record[header] = val;
             }
           } else if (isDepartmentalActivity) {
-            switch (header) {
-              case 'Academic Year':     record['academicYear'] = val; break;
-              case 'Campus':            record['campus'] = val; break;
-              case 'School':            record['school'] = val; break;
-              case 'Department':        record['department'] = val; break;
-              case 'Activity Category': record['activityCategory'] = val; break;
-              case 'Title':             record['title'] = val; break;
-              case 'Report Details':    record['reportDetails'] = val; break;
-              case 'Event Date':        record['eventDate'] = val; break;
-              case 'Status':            record['status'] = val || 'Completed'; break;
-              case 'Pending Notes':     record['pendingNotes'] = val; break;
-              default: record[header] = val;
+            const cleanH = header.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            const cleanVal = val !== undefined && val !== null ? String(val).trim() : '';
+            if (cleanH === 'academicyear' || cleanH === 'ay' || cleanH === 'year') {
+              if (cleanVal) {
+                record['academicYear'] = normalizeAcademicYear(cleanVal);
+                record['_hasExplicitAcademicYear'] = true;
+              }
+            } else if (cleanH === 'campus') {
+              if (cleanVal) {
+                record['campus'] = cleanVal;
+                record['_hasExplicitCampus'] = true;
+              }
+            } else if (cleanH === 'school') {
+              if (cleanVal) {
+                record['school'] = cleanVal;
+                record['_hasExplicitSchool'] = true;
+              }
+            } else if (cleanH === 'department' || cleanH === 'dept') {
+              record['department'] = cleanVal ? normalizeDeptName(cleanVal) : cleanVal;
+            } else if (cleanH === 'activitycategory' || cleanH === 'category') {
+              record['activityCategory'] = cleanVal;
+            } else if (cleanH === 'title' || cleanH === 'eventtitle') {
+              record['title'] = cleanVal;
+            } else if (cleanH === 'reportdetails' || cleanH === 'details') {
+              record['reportDetails'] = cleanVal;
+            } else if (cleanH === 'eventdate' || cleanH === 'date') {
+              record['eventDate'] = cleanVal;
+            } else if (cleanH === 'status') {
+              record['status'] = cleanVal || 'Completed';
+            } else if (cleanH === 'pendingnotes' || cleanH === 'notes') {
+              record['pendingNotes'] = cleanVal;
+            } else {
+              record[header] = val;
             }
           } else if (isAwards) {
             const cleanH = header.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -2886,15 +2928,23 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
     const isCleanLayout = isConsultancy || isAwards || isEContent || isProfessionalDevelopment || isInvitedTalk || isPeriodical;
 
     const dataWithCommonFields = previewData.map(record => {
+      const hasExplicitAy = record._hasExplicitAcademicYear !== false && Boolean(record.academicYear);
+      const hasExplicitCampus = record._hasExplicitCampus !== false && Boolean(record.campus);
+      const hasExplicitSchool = record._hasExplicitSchool !== false && Boolean(record.school);
+
       const item: Record<string, any> = {
         ...(isPatent || isCleanLayout ? {} : { academicYear: selectedAcademicYear }),
         ...(!isCleanLayout ? { campus: selectedCampus, school: selectedSchool } : {}),
         ...record,
-        ...(isPatent || isCleanLayout || record.academicYear ? {} : { academicYear: selectedAcademicYear }),
-        ...(record.campus || isCleanLayout ? {} : { campus: selectedCampus }),
-        ...(record.school || isCleanLayout ? {} : { school: selectedSchool }),
+        ...(isPatent || isCleanLayout ? {} : { academicYear: hasExplicitAy ? normalizeAcademicYear(record.academicYear) : selectedAcademicYear }),
+        ...(isCleanLayout ? {} : { campus: hasExplicitCampus ? record.campus : selectedCampus }),
+        ...(isCleanLayout ? {} : { school: hasExplicitSchool ? record.school : selectedSchool }),
         ...(isPublication || isPatent || isSponsored ? { department: record.department || selectedDepartment } : (record.department ? { department: record.department } : {}))
       };
+
+      delete item._hasExplicitAcademicYear;
+      delete item._hasExplicitCampus;
+      delete item._hasExplicitSchool;
 
       if (isPatent) {
         delete item.academicYear;
@@ -2923,6 +2973,12 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
         if (record.consultancyStartYear || record.year) {
           item.consultancyStartYear = record.consultancyStartYear || record.year;
         }
+      }
+
+      if (isDepartment) {
+        delete item.academicYear;
+        delete item.campus;
+        delete item.school;
       }
 
       const dateKeys = ['dateOfBirth', 'dateOfJoining', 'dob', 'admissionDate', 'eventDate', 'placementDate', 'date', 'publicationDate', 'filedDate', 'publishedDate', 'grantedDate', 'licenseDate', 'sanctionDate', 'startDate', 'endDate', 'expectedEndDate', 'actualCompletionDate', 'dateOfRecognition'];
@@ -3632,6 +3688,11 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
                           onChange={(e) => {
                             const newAy = e.target.value;
                             setSelectedAcademicYear(newAy);
+                            if (isDepartmentalActivity && previewData.length > 0) {
+                              setPreviewData(prev => prev.map(r => (
+                                r._hasExplicitAcademicYear ? r : { ...r, academicYear: newAy }
+                              )));
+                            }
                             if (isPlacement && previewData.length > 0) {
                               verifyPlacementsBatch(previewData, { ay: newAy });
                             }
@@ -3657,6 +3718,11 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
                         onChange={(e) => {
                           const newC = e.target.value;
                           setSelectedCampus(newC);
+                          if (isDepartmentalActivity && previewData.length > 0) {
+                            setPreviewData(prev => prev.map(r => (
+                              r._hasExplicitCampus ? r : { ...r, campus: newC }
+                            )));
+                          }
                           if (isPlacement && previewData.length > 0) {
                             verifyPlacementsBatch(previewData, { campus: newC });
                           }
@@ -3676,6 +3742,11 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
                         onChange={(e) => {
                           const newS = e.target.value;
                           setSelectedSchool(newS);
+                          if (isDepartmentalActivity && previewData.length > 0) {
+                            setPreviewData(prev => prev.map(r => (
+                              r._hasExplicitSchool ? r : { ...r, school: newS }
+                            )));
+                          }
                           if (isPlacement && previewData.length > 0) {
                             verifyPlacementsBatch(previewData, { school: newS });
                           }
@@ -4874,6 +4945,37 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
                             </tr>
                           );
                         })}
+                      </tbody>
+                    </>
+                  ) : isDepartmentalActivity ? (
+                    <>
+                      <thead>
+                        <tr className="bg-gray-150 border-b border-gray-200 font-semibold">
+                          <th className="py-2 px-3">Academic Year</th>
+                          <th className="py-2 px-3">Department</th>
+                          <th className="py-2 px-3">Category</th>
+                          <th className="py-2 px-3">Report Details</th>
+                          <th className="py-2 px-3">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100 bg-white">
+                        {previewData.slice(0, 15).map((row, idx) => (
+                          <tr key={idx} className="hover:bg-gray-50">
+                            <td className="py-2 px-3 font-mono font-semibold text-[#2F4692]">
+                              {row._hasExplicitAcademicYear ? row.academicYear : selectedAcademicYear}
+                            </td>
+                            <td className="py-2 px-3 font-medium text-gray-900">{row.department || '-'}</td>
+                            <td className="py-2 px-3 text-gray-700">{row.activityCategory || '-'}</td>
+                            <td className="py-2 px-3 truncate max-w-[220px]" title={row.reportDetails || row.title}>
+                              {row.reportDetails || row.title || '-'}
+                            </td>
+                            <td className="py-2 px-3">
+                              <Badge className={row.status === 'Pending' ? 'bg-amber-50 text-amber-700 border-amber-200 text-[10px]' : 'bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]'}>
+                                {row.status || 'Completed'}
+                              </Badge>
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </>
                   ) : (

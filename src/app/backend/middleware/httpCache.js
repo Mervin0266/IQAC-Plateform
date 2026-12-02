@@ -116,17 +116,24 @@ function httpEtagMiddleware(req, res, next) {
  * Middleware configuring context-aware Cache-Control headers based on route sensitivity.
  */
 function cacheControlMiddleware(req, res, next) {
+  // Never cache mutating requests
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    return next();
+  }
+
   const url = req.originalUrl || req.url || '';
 
-  // 1. Institutional Master Data: Campuses, Schools, Departments, Courses, Program Levels
+  // 1. Institutional Master Data: Revalidate with ETag on every request so edits reflect immediately
+  //    while unchanged responses still short-circuit cleanly with 304 Not Modified
   if (url.startsWith('/api/campuses') || url.startsWith('/api/schools') ||
       url.startsWith('/api/departments') || url.startsWith('/api/program-levels') ||
       url.startsWith('/api/courses') || url.startsWith('/api/hierarchy')) {
-    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'private, no-cache, must-revalidate');
   }
   // 2. Dashboard Live Stats & Hierarchy Counters
   else if (url.startsWith('/api/system/dashboard-stats') || url.startsWith('/api/hierarchy/stats')) {
-    res.setHeader('Cache-Control', 'private, max-age=60, stale-while-revalidate=30');
+    res.setHeader('Cache-Control', 'private, no-cache, must-revalidate');
   }
   // 3. User, Auth, Reports, and Admin Routes: strictly private, no-store
   else {

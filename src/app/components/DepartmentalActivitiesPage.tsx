@@ -90,6 +90,86 @@ const CAMPUSES = [
   'Pune Lavasa Campus'
 ];
 
+function normalizeCampusName(campus?: string): string {
+  if (!campus) return '';
+  return campus
+    .trim()
+    .toLowerCase()
+    .replace(/^(bangalore|bengaluru)\s+/i, '')
+    .replace(/\s+/g, ' ');
+}
+
+function deriveAyFromDate(dateStr?: string): string {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return '';
+  const month = d.getMonth() + 1;
+  const year = d.getFullYear();
+  const startYr = month >= 6 ? year : year - 1;
+  return `${startYr}-${startYr + 1}`;
+}
+
+function extractYearsFromReportText(text?: string): string[] {
+  if (!text) return [];
+  const aySet = new Set<string>();
+  let remaining = String(text);
+
+  // 1. Handle explicit "YYYY(-YY) to YYYY(-YY)" ranges
+  const rangeRegex = /(?:reports?\s*)?(20\d{2})(?:\s*[-–/]\s*(20\d{2}|\d{2}))?\s+to\s+(?:reports?\s*)?(20\d{2})(?:\s*[-–/]\s*(20\d{2}|\d{2}))?/gi;
+  remaining = remaining.replace(rangeRegex, (_, y1Str, y1End, y2Str, y2End) => {
+    const startYear = parseInt(y1Str, 10);
+    const endYear = parseInt(y2Str, 10);
+    if (startYear <= endYear && endYear - startYear <= 20) {
+      if (y1End && y2End) {
+        for (let y = startYear; y <= endYear; y++) {
+          aySet.add(`${y}-${y + 1}`);
+        }
+      } else {
+        for (let y = startYear; y <= endYear; y++) {
+          aySet.add(`${y - 1}-${y}`);
+        }
+      }
+    }
+    return ' ';
+  });
+
+  // 2. Handle explicit AY pairs like "2024-25", "2025- 2026", "2025- 26", or spans like "2022- 2025"
+  const pairRegex = /(20\d{2})\s*[-–/]\s*(20\d{2}|\d{2})\b/g;
+  remaining = remaining.replace(pairRegex, (_, y1Str, y2Raw) => {
+    const y1 = parseInt(y1Str, 10);
+    const y2 = y2Raw.length === 2 ? parseInt(y1Str.slice(0, 2) + y2Raw, 10) : parseInt(y2Raw, 10);
+    if (y2 === y1 + 1) {
+      aySet.add(`${y1}-${y2}`);
+    } else if (y2 > y1 + 1 && y2 - y1 <= 20) {
+      for (let y = y1; y <= y2; y++) {
+        aySet.add(`${y - 1}-${y}`);
+      }
+    }
+    return ' ';
+  });
+
+  // 3. Handle remaining standalone 4-digit report years like "Reports 2025", "2026"
+  const singleRegex = /\b(20\d{2})\b/g;
+  let m: RegExpExecArray | null;
+  while ((m = singleRegex.exec(remaining)) !== null) {
+    const y = parseInt(m[1], 10);
+    aySet.add(`${y - 1}-${y}`);
+  }
+
+  return Array.from(aySet);
+}
+
+function resolvePrimaryActivityAy(act: DepartmentalActivity): string {
+  const fromField = normalizeAcademicYear(act.academicYear);
+  if (fromField && /^\d{4}-\d{4}$/.test(fromField)) return fromField;
+  const fromDate = deriveAyFromDate(act.eventDate);
+  if (fromDate) return fromDate;
+  const fromReportYear = normalizeAcademicYear(act.reportYear);
+  if (fromReportYear && /^\d{4}-\d{4}$/.test(fromReportYear)) return fromReportYear;
+  const fromText = extractYearsFromReportText(act.reportDetails || act.pendingNotes);
+  return fromText[0] || '';
+}
+
 const SCHOOLS = [
   'School of Engineering and Technology',
   'School of Architecture',
@@ -180,16 +260,30 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
   const availableAcademicYears = useMemo(() => {
     const yearsSet = new Set<string>(['2026-2027', '2025-2026', '2024-2025', '2023-2024', '2022-2023', '2021-2022']);
     activities.forEach(act => {
-      const norm = normalizeAcademicYear(act.academicYear);
-      if (norm) {
-        yearsSet.add(norm);
+      const primaryAy = resolvePrimaryActivityAy(act);
+      if (primaryAy && /^\d{4}-\d{4}$/.test(primaryAy)) {
+        yearsSet.add(primaryAy);
       }
     });
     return Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
   }, [activities]);
 
+  // Track which AYs have dedicated uploaded/created records in the database
+  const primaryAySet = useMemo(() => {
+    const set = new Set<string>();
+    activities.forEach(act => {
+      const ay = resolvePrimaryActivityAy(act);
+      if (ay) set.add(ay);
+    });
+    return set;
+  }, [activities]);
+
   // Dynamic Filtered Activities List
   const filteredActivities = useMemo(() => {
+    const normalizedTargetAy = academicYearFilter === 'All' ? '' : normalizeAcademicYear(academicYearFilter);
+    const hasDedicatedBatch = normalizedTargetAy ? primaryAySet.has(normalizedTargetAy) : true;
+    const seenFallbackKeys = new Set<string>();
+
     return activities.filter(act => {
       const matchesSearch = !searchTerm ||
         act.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -197,21 +291,38 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
         act.activityCategory.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (act.reportDetails && act.reportDetails.toLowerCase().includes(searchTerm.toLowerCase()));
 
-      const matchesYear = academicYearFilter === 'All' || normalizeAcademicYear(act.academicYear) === normalizeAcademicYear(academicYearFilter);
-      const matchesCampus = campusFilter === 'All' || act.campus === campusFilter;
-      const matchesSchool = schoolFilter === 'All' || act.school === schoolFilter;
+      let matchesYear = true;
+      if (academicYearFilter !== 'All') {
+        if (hasDedicatedBatch) {
+          matchesYear = resolvePrimaryActivityAy(act) === normalizedTargetAy;
+        } else {
+          const textYears = extractYearsFromReportText(act.reportDetails || act.reportYear || act.pendingNotes);
+          matchesYear = textYears.includes(normalizedTargetAy);
+          if (matchesYear) {
+            const dedupKey = `${normalizeDepartmentName(act.department)}|${act.activityCategory}|${act.reportDetails || act.title}`;
+            if (seenFallbackKeys.has(dedupKey)) {
+              matchesYear = false;
+            } else {
+              seenFallbackKeys.add(dedupKey);
+            }
+          }
+        }
+      }
+
+      const matchesCampus = campusFilter === 'All' || normalizeCampusName(act.campus) === normalizeCampusName(campusFilter);
+      const matchesSchool = schoolFilter === 'All' || (act.school || '').trim().toLowerCase() === schoolFilter.trim().toLowerCase();
       const matchesDept = departmentFilter === 'All' || normalizeDepartmentName(act.department) === normalizeDepartmentName(departmentFilter);
       const matchesCat = categoryFilter === 'All' || act.activityCategory === categoryFilter;
       const matchesStatus = statusFilter === 'All' || act.status === statusFilter;
 
       return matchesSearch && matchesYear && matchesCampus && matchesSchool && matchesDept && matchesCat && matchesStatus;
     });
-  }, [activities, searchTerm, academicYearFilter, campusFilter, schoolFilter, departmentFilter, categoryFilter, statusFilter]);
+  }, [activities, primaryAySet, searchTerm, academicYearFilter, campusFilter, schoolFilter, departmentFilter, categoryFilter, statusFilter]);
 
   // Dynamic KPI Stats derived from filteredActivities
   const activeDepartmentsCount = useMemo(() => {
     if (departmentFilter !== 'All') return 1;
-    const depts = new Set(filteredActivities.map(a => a.department));
+    const depts = new Set(filteredActivities.map(a => normalizeDepartmentName(a.department)));
     return depts.size;
   }, [filteredActivities, departmentFilter]);
 
@@ -483,18 +594,22 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
     const visibleDepts = departmentFilter === 'All' ? DEPARTMENTS : DEPARTMENTS.filter(d => d === departmentFilter);
     const visibleCats = categoryFilter === 'All' ? ACTIVITY_CATEGORIES : ACTIVITY_CATEGORIES.filter(c => c === categoryFilter);
 
+    const detailsMap: Record<string, Record<string, string[]>> = {};
+
     visibleDepts.forEach(dept => {
       matrix[dept] = {};
+      detailsMap[dept] = {};
       eventStatus[dept] = 'No Events found';
       pendingNotesMap[dept] = [];
 
       visibleCats.forEach(cat => {
         matrix[dept][cat] = { reportDetails: '-', items: [] };
+        detailsMap[dept][cat] = [];
       });
     });
 
     filteredActivities.forEach(act => {
-      const dept = act.department;
+      const dept = normalizeDepartmentName(act.department);
       const cat = act.activityCategory;
 
       if (matrix[dept] && matrix[dept][cat]) {
@@ -502,7 +617,13 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
         eventStatus[dept] = 'Updated';
 
         if (act.reportDetails && act.reportDetails !== '-') {
-          matrix[dept][cat].reportDetails = act.reportDetails;
+          if (!detailsMap[dept][cat].includes(act.reportDetails)) {
+            detailsMap[dept][cat].push(act.reportDetails);
+          }
+          const uniqueDetails = detailsMap[dept][cat];
+          matrix[dept][cat].reportDetails = uniqueDetails.length <= 2
+            ? uniqueDetails.join(' | ')
+            : `${uniqueDetails[0]} (+${uniqueDetails.length - 1} more)`;
         }
       }
 
@@ -635,13 +756,13 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
               onClick={() => {
                 setEditingActivity(null);
                 setFormData({
-                  academicYear: '2024-2025',
-                  campus: 'Bangalore Kengeri Campus',
+                  academicYear: academicYearFilter !== 'All' ? normalizeAcademicYear(academicYearFilter) : '2025-2026',
+                  campus: 'Kengeri Campus',
                   school: 'School of Engineering and Technology',
                   department: 'AI and Data Science Engineering',
                   activityCategory: 'Faculty Development Activities',
                   title: '',
-                  reportDetails: 'Reports 2025',
+                  reportDetails: '',
                   status: 'Completed'
                 });
                 setIsAddModalOpen(true);
@@ -891,7 +1012,7 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                     <span>Departmental Activities Matrix — School of Engineering and Technology</span>
                   </div>
                   <span className="text-[11px] text-slate-300 font-mono">
-                    AY: {academicYearFilter} • {matrixData.visibleDepts.length} Departments
+                    AY: {academicYearFilter === 'All' ? 'All Academic Years' : academicYearFilter} • {matrixData.visibleDepts.length} Departments
                   </span>
                 </div>
 
@@ -1018,7 +1139,7 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                           <tr key={act.id} className="hover:bg-[#F1F5F9] transition-colors">
                             <td className="px-4 py-3 font-semibold text-indigo-700">
                               <span className="bg-indigo-50 px-2 py-0.5 rounded-full text-[10px] border border-indigo-100">
-                                {act.academicYear}
+                                {normalizeAcademicYear(act.academicYear) || act.academicYear}
                               </span>
                             </td>
                             <td className="px-4 py-3 font-medium text-gray-900">
@@ -1048,7 +1169,11 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                               <button
                                 onClick={() => {
                                   setEditingActivity(act);
-                                  setFormData(act);
+                                  setFormData({
+                                    ...act,
+                                    academicYear: normalizeAcademicYear(act.academicYear) || act.academicYear,
+                                    department: normalizeDepartmentName(act.department)
+                                  });
                                   setIsAddModalOpen(true);
                                 }}
                                 className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
@@ -1121,14 +1246,19 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                         )}
 
                         <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
-                          <span className="text-gray-500 font-medium">Academic Year: {p.academicYear}</span>
+                          <span className="text-gray-500 font-medium">Academic Year: {normalizeAcademicYear(p.academicYear) || p.academicYear}</span>
                           <div className="flex items-center gap-2">
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => {
                                 setEditingActivity(p);
-                                setFormData({ ...p, status: 'Completed' });
+                                setFormData({
+                                  ...p,
+                                  academicYear: normalizeAcademicYear(p.academicYear) || p.academicYear,
+                                  department: normalizeDepartmentName(p.department),
+                                  status: 'Completed'
+                                });
                                 setIsAddModalOpen(true);
                               }}
                               className="text-xs h-7 text-emerald-700 border-emerald-300 hover:bg-emerald-50"
@@ -1171,11 +1301,18 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
               ) : (
                 selectedCellData.items.map(item => (
                   <div key={item.id} className="bg-gray-50 p-3 rounded-lg border border-gray-200 text-xs space-y-1">
-                    <div className="flex items-center justify-between font-bold text-gray-900">
+                    <div className="flex items-center justify-between gap-2 font-bold text-gray-900">
                       <span>{item.title}</span>
-                      <span className="bg-blue-100 text-blue-800 text-[9px] px-1.5 py-0.5 rounded">
-                        {item.reportDetails}
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {item.academicYear && (
+                          <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9px] px-1.5 py-0.5 rounded font-semibold">
+                            AY {normalizeAcademicYear(item.academicYear) || item.academicYear}
+                          </span>
+                        )}
+                        <span className="bg-blue-100 text-blue-800 text-[9px] px-1.5 py-0.5 rounded">
+                          {item.reportDetails}
+                        </span>
+                      </div>
                     </div>
                     {item.eventDate && <p className="text-gray-500">Date: {item.eventDate}</p>}
                     {item.resourcePersons && <p className="text-gray-500">Guests: {item.resourcePersons}</p>}
@@ -1218,7 +1355,7 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                 <div>
                   <label className="block font-semibold text-gray-700 mb-1">Academic Year *</label>
                   <select
-                    value={formData.academicYear || '2024-2025'}
+                    value={normalizeAcademicYear(formData.academicYear) || '2025-2026'}
                     onChange={e => setFormData({ ...formData, academicYear: e.target.value })}
                     className="w-full border border-gray-300 rounded p-2 bg-white"
                   >

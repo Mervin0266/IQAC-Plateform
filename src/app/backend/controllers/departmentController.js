@@ -409,21 +409,51 @@ exports.bulkCreateDepartment = async (req, res) => {
 
     const errors = [];
     const created = [];
+    const allowedBulkFields = [
+      'code', 'name', 'shortName', 'schoolId', 'hodId',
+      'hodName', 'hodEmail', 'establishedYear', 'phone', 'description', 'status'
+    ];
 
     for (let i = 0; i < departmentList.length; i++) {
-      const record = departmentList[i];
+      const rawRecord = departmentList[i] || {};
       try {
+        const record = {};
+        allowedBulkFields.forEach((f) => {
+          if (rawRecord[f] !== undefined) {
+            record[f] = rawRecord[f];
+          }
+        });
+        if (record.code) record.code = String(record.code).trim().toUpperCase();
+        if (record.name) record.name = String(record.name).trim();
+        if (record.hodName !== undefined) {
+          record.hodName = record.hodName && String(record.hodName).trim() ? String(record.hodName).trim() : null;
+        }
+        if (record.hodEmail !== undefined) {
+          record.hodEmail = record.hodEmail && String(record.hodEmail).trim() ? String(record.hodEmail).trim() : null;
+        }
+        if (record.phone !== undefined) {
+          record.phone = record.phone && String(record.phone).trim() ? String(record.phone).trim() : null;
+        }
+        if (record.description !== undefined) {
+          record.description = record.description && String(record.description).trim() ? String(record.description).trim() : null;
+        }
+
         // Resolve school if schoolCode is provided
-        if (record.schoolCode && !record.schoolId) {
-          const school = await School.findOne({ where: { code: record.schoolCode } });
+        if (rawRecord.schoolCode && !record.schoolId) {
+          const school = await School.findOne({ where: { code: rawRecord.schoolCode } });
           if (school) {
             record.schoolId = school.id;
           }
         }
 
-        const existing = await Department.findOne({
-          where: { code: record.code }
-        });
+        const lookupOr = [];
+        if (record.code) lookupOr.push({ code: { [Op.iLike]: record.code } });
+        if (record.name) lookupOr.push({ name: { [Op.iLike]: record.name } });
+
+        const existing = lookupOr.length > 0
+          ? await Department.findOne({ where: { [Op.or]: lookupOr } })
+          : null;
+
         if (existing) {
           await existing.update(record);
           created.push(existing);
@@ -432,7 +462,7 @@ exports.bulkCreateDepartment = async (req, res) => {
           created.push(dept);
         }
       } catch (err) {
-        errors.push(`Row ${i + 1} (${record.code || 'unknown'}): ${err.message}`);
+        errors.push(`Row ${i + 1} (${rawRecord.code || rawRecord.name || 'unknown'}): ${err.message}`);
       }
     }
 

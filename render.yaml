@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: iqac-platform-backend
+    runtime: node
+    rootDir: src/app/backend
+    buildCommand: npm ci
+    startCommand: npm run migrate && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: EXCHANGERATE_API_KEY
+        sync: false
+
+  - type: cron
+    name: iqac-currency-daily-refresh
+    runtime: node
+    rootDir: src/app/backend
+    schedule: "15 0 * * *"
+    buildCommand: npm ci
+    startCommand: npm run refresh-currency
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: EXCHANGERATE_API_KEY
+        sync: false

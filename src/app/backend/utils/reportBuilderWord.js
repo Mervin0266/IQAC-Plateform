@@ -820,9 +820,9 @@ function buildAnalyticalOrDetailedWordSections(reportData, config, isDetailed = 
       // 6. Extramural Grants & Consultancy
       ...createSectionHeader('6. Extramural Research Grants & Corporate Consultancy', 'Funded research projects sponsored by government councils, industry bodies, and corporate clients', COLOR_TEAL),
       createKpiCardGrid([
-        { label: 'Sanctioned Outlay', value: metrics.sponsoredFundingCr ? `₹ ${metrics.sponsoredFundingCr} Cr` : '₹ 2.87 Cr', note: `${metrics.sponsoredCount || 51} Research Grants` },
+        { label: 'Sanctioned Outlay', value: metrics.sponsoredFundingCr ? `₹ ${metrics.sponsoredFundingCr} Cr` : '₹ 0 Cr', note: `${metrics.sponsoredCount || 0} Grants · ${metrics.sponsoredFundingUsdFormatted || 'USD Unavailable'}` },
         { label: 'Grants Realized', value: '₹ 2.52 Cr', note: '88% Fund Realization' },
-        { label: 'Consultancy Inflow', value: metrics.consultancyLakhs ? `₹ ${metrics.consultancyLakhs} L` : '₹ 148.57 L', note: `${metrics.consultancyCount || 159} Industry Contracts` },
+        { label: 'Consultancy Inflow', value: metrics.consultancyLakhs ? `₹ ${metrics.consultancyLakhs} L` : '₹ 0 L', note: `${metrics.consultancyCount || 0} Contracts · ${metrics.consultancyUsdFormatted || 'USD Unavailable'}` },
         { label: 'Active Funding Bodies', value: '14 Agencies', note: 'DST, SERB, DBT, AICTE, ISRO' }
       ], COLOR_TEAL),
       new Paragraph({ spacing: { before: 140, after: 80 } }),
@@ -1175,6 +1175,12 @@ function buildAnalyticalOrDetailedWordSections(reportData, config, isDetailed = 
                   children: [
                     new TextRun({
                       text: 'All data points in this document are generated from a cryptographically timestamped database snapshot. Deduplication rules ensure that interdepartmental publications and joint patents are attributed cleanly without multiple counting. Placement figures reflect full-time CTC verified against employer appointment records, in strict alignment with NIRF and NAAC reporting standards.',
+                      size: 14,
+                      color: COLOR_SLATE_DARK,
+                      font: 'Calibri'
+                    }),
+                    new TextRun({
+                      text: ` Currency Snapshot: ${meta.currencySnapshot?.exchangeRate ? `1 USD = ₹ ${meta.currencySnapshot.exchangeRate} INR (${meta.currencySnapshot.effectiveSource}, captured ${meta.currencySnapshot.capturedAt})` : 'USD conversion rate unavailable at report snapshot generation'}.`,
                       size: 14,
                       color: COLOR_SLATE_DARK,
                       font: 'Calibri'

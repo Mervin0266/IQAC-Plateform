@@ -44,6 +44,7 @@ const {
 const {
   buildInstitutionalReportWord
 } = require('../utils/institutionalWordBuilder');
+const { getCurrencySnapshot } = require('./currencyRateService');
 
 const DEFAULT_ACADEMIC_YEARS = [
   '2026-27',
@@ -1133,10 +1134,21 @@ async function getInstitutionalAnalytics(filterOptions = {}, userScope = {}) {
     copyrights: { status: rawCopyrights.length > 0 ? 'verified' : 'zero_records', count: rawCopyrights.length }
   };
 
+  const currencySnapshot = await getCurrencySnapshot().catch(() => ({
+    baseCurrency: 'USD',
+    targetCurrency: 'INR',
+    exchangeRate: null,
+    effectiveSource: 'unavailable',
+    status: 'unavailable',
+    available: false,
+    capturedAt: new Date().toISOString()
+  }));
+
   return {
     scopeDisplay,
     academicYears: targetAys.map(ay => `AY ${normalizeAY(ay).replace('-', '–')}`),
     generatedAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+    currencySnapshot,
     dataQuality,
 
     // Tab 1 / Section 1

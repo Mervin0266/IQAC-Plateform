@@ -115,7 +115,11 @@ export function normalizeDesignationName(desig?: string): string {
 
 export function normalizeAcademicYear(year?: string): string {
   if (!year) return '';
-  const clean = year.trim().replace(/\s+/g, '');
+  const clean = year
+    .trim()
+    .replace(/^ay[\s:.-]*/i, '')
+    .replace(/[–—]/g, '-')
+    .replace(/\s+/g, '');
   // Match range e.g. 2024-2025 or 2024-25 or 2024/2025
   const matchRange = clean.match(/^(\d{4})[-/](\d{2,4})$/);
   if (matchRange) {

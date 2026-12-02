@@ -9,7 +9,8 @@ import {
   Sliders,
   Database,
   History,
-  ShieldAlert
+  ShieldAlert,
+  DollarSign
 } from 'lucide-react';
 import { AppShell, PageHeader } from './design-system';
 import { useAuth } from '../contexts/AuthContext';
@@ -23,6 +24,7 @@ import { AdminSystemConfigTab } from './admin/AdminSystemConfigTab';
 import { AdminModuleManagementTab } from './admin/AdminModuleManagementTab';
 import { AdminConfigBackupTab } from './admin/AdminConfigBackupTab';
 import { AdminAuditLogsTab } from './admin/AdminAuditLogsTab';
+import { AdminCurrencyManagementTab } from './admin/AdminCurrencyManagementTab';
 
 export type AdminTabKey =
   | 'overview'
@@ -31,6 +33,7 @@ export type AdminTabKey =
   | 'forms'
   | 'structure'
   | 'configs'
+  | 'currency'
   | 'modules'
   | 'backups'
   | 'audits';
@@ -47,6 +50,7 @@ const ADMIN_TABS: Array<{ key: AdminTabKey; label: string; icon: any }> = [
   { key: 'forms', label: 'Form Builder', icon: FileText },
   { key: 'structure', label: 'Institutional Structure', icon: Building2 },
   { key: 'configs', label: 'System Configuration', icon: Settings },
+  { key: 'currency', label: 'Currency & FX', icon: DollarSign },
   { key: 'modules', label: 'Module Management', icon: Sliders },
   { key: 'backups', label: 'Data & Configuration', icon: Database },
   { key: 'audits', label: 'Audit Logs', icon: History }
@@ -126,6 +130,9 @@ export function SystemAdminPortal({ onNavigate, initialTab = 'overview' }: Syste
       )}
       {activeTab === 'configs' && (
         <AdminSystemConfigTab token={user.token} onConfigChanged={refreshRuntimeConfig} />
+      )}
+      {activeTab === 'currency' && (
+        <AdminCurrencyManagementTab token={user.token} onConfigChanged={refreshRuntimeConfig} />
       )}
       {activeTab === 'modules' && (
         <AdminModuleManagementTab token={user.token} onConfigChanged={refreshRuntimeConfig} />

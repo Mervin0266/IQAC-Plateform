@@ -53,4 +53,21 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .iq-section-view *,.iq-section-view *::before,.iq-section-view *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+  .ri-hover-card { animation:none; transition:none; }
+}
+
+/* Scoped hover card entrance for Homepage -> Research & Innovation charts */
+@keyframes ri-hover-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ri-hover-card {
+  animation: ri-hover-card-enter 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
 }

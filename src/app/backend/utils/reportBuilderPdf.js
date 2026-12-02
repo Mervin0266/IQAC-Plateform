@@ -663,9 +663,9 @@ function buildReportBuilderPdf({ reportData, config = {} }) {
 
     renderKpiCards([
       { label: 'Consultancy Projects', value: metrics.consultancy?.projectsCount || 0, note: 'Industry partnerships', topColor: C_TEAL },
-      { label: 'Consultancy Revenue', value: `Rs. ${metrics.consultancy?.totalRevenueLakhs || 0} L`, note: 'Recognized actual revenue', topColor: C_EMERALD },
+      { label: 'Consultancy Revenue', value: `Rs. ${metrics.consultancy?.totalRevenueLakhs || 0} L`, note: metrics.consultancy?.totalRevenueUsdFormatted || 'Recognized actual revenue', topColor: C_EMERALD },
       { label: 'Sponsored Projects', value: metrics.sponsoredResearch?.projectsCount || 0, note: 'Government & corporate grants', topColor: C_BLUE },
-      { label: 'Sanctioned Research Grants', value: `Rs. ${metrics.sponsoredResearch?.sanctionedFundingLakhs || 0} L`, note: 'Sanctioned extramural funds', topColor: C_INDIGO }
+      { label: 'Sanctioned Research Grants', value: `Rs. ${metrics.sponsoredResearch?.sanctionedFundingLakhs || 0} L`, note: metrics.sponsoredResearch?.sanctionedFundingUsdFormatted || 'Sanctioned extramural funds', topColor: C_INDIGO }
     ], 4);
 
     const iprDeptHeaders = ['Department Name', 'Granted\nPatents', 'Published\nPatents', 'Consultancy\nProjects', 'Sponsored\nProjects'];
@@ -823,8 +823,8 @@ function buildReportBuilderPdf({ reportData, config = {} }) {
       },
       {
         num: '3',
-        title: 'Financial Normalization & Unit Standardization',
-        text: 'All research grants and consultancy revenues are normalized into Indian Lakhs (1 Lakh = 100,000 INR). Sponsored project amounts stored in raw Rupees are converted to Lakhs, preventing arithmetic distortions between sponsored research and consultancy.'
+        title: 'Financial Normalization & Currency Snapshot Governance',
+        text: `All grants and consultancy amounts are normalized into INR Lakhs. ${meta.currencySnapshot?.exchangeRate ? `Snapshot FX: 1 USD = Rs. ${meta.currencySnapshot.exchangeRate} INR (${meta.currencySnapshot.effectiveSource}).` : 'USD conversion rate unavailable at snapshot generation.'}`
       },
       {
         num: '4',

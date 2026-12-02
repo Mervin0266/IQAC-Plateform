@@ -370,7 +370,7 @@ exports.getRuntimeConfig = async (req, res) => {
 };
 
 // @route   GET /api/system/exchange-rate
-// @desc    Get effective USD to INR exchange rate
+// @desc    Get effective USD to INR exchange rate (legacy-compatible adapter over central CurrencyRateService)
 // @access  Private
 exports.getExchangeRate = async (req, res) => {
   try {
@@ -378,9 +378,28 @@ exports.getExchangeRate = async (req, res) => {
     const data = await exchangeRateService.getEffectiveRate();
     res.json({
       success: true,
-      data
+      data: {
+        available: true,
+        ...data
+      }
     });
   } catch (error) {
+    if (error && error.code === 'CURRENCY_RATE_UNAVAILABLE') {
+      return res.status(503).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+        data: {
+          available: false,
+          baseCurrency: 'USD',
+          targetCurrency: 'INR',
+          exchangeRate: null,
+          rate: null,
+          status: 'unavailable',
+          ...(error.details || {})
+        }
+      });
+    }
     console.error('Error fetching exchange rate:', error);
     res.status(500).json({
       success: false,
@@ -394,7 +413,7 @@ exports.getExchangeRate = async (req, res) => {
 // @access  Private (Admin)
 exports.overrideExchangeRate = async (req, res) => {
   try {
-    const { rate, notes } = req.body;
+    const { rate, notes, reason, expiresAt } = req.body || {};
     if (!rate || isNaN(parseFloat(rate))) {
       return res.status(400).json({
         success: false,
@@ -403,7 +422,7 @@ exports.overrideExchangeRate = async (req, res) => {
     }
 
     const exchangeRateService = require('../services/exchangeRateService');
-    const data = await exchangeRateService.setManualOverride(rate, notes, req.user);
+    const data = await exchangeRateService.setManualOverride(rate, reason || notes, req.user, expiresAt);
     res.json({
       success: true,
       message: 'Exchange rate manual override configured successfully.',
@@ -411,8 +430,9 @@ exports.overrideExchangeRate = async (req, res) => {
     });
   } catch (error) {
     console.error('Error setting exchange rate override:', error);
-    res.status(500).json({
+    res.status(error.statusCode || 500).json({
       success: false,
+      code: error.code || 'CURRENCY_OVERRIDE_ERROR',
       message: error.message || 'Failed to set exchange rate override.'
     });
   }
@@ -424,7 +444,7 @@ exports.overrideExchangeRate = async (req, res) => {
 exports.resetExchangeRate = async (req, res) => {
   try {
     const exchangeRateService = require('../services/exchangeRateService');
-    const data = await exchangeRateService.resetManualOverride(req.user);
+    const data = await exchangeRateService.resetManualOverride(req.user, req.body?.reason);
     res.json({
       success: true,
       message: 'Exchange rate manual override reset to automated reference rate.',

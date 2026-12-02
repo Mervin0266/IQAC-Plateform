@@ -1,5 +1,6 @@
 const { DepartmentalActivity } = require('../models');
 const { sequelize } = require('../config/database');
+const { Op } = require('sequelize');
 const { resolveDepartmentScope } = require('../utils/scopeHelper');
 const { logActionSafe } = require('../middleware/auditLogger');
 const { parsePagination, formatPaginationResponse } = require('../utils/paginationHelper');
@@ -14,6 +15,70 @@ const DEPARTMENTS = [
   'School of Architecture',
   'Science and Humanities (Engineering)',
 ];
+
+function normalizeAcademicYear(year) {
+  if (!year) return '';
+  const clean = String(year)
+    .trim()
+    .replace(/^ay[\s:.-]*/i, '')
+    .replace(/[–—]/g, '-')
+    .replace(/\s+/g, '');
+  const matchRange = clean.match(/^(\d{4})[-/](\d{2,4})$/);
+  if (matchRange) {
+    const start = matchRange[1];
+    let end = matchRange[2];
+    if (end.length === 2) {
+      end = start.slice(0, 2) + end;
+    }
+    return `${start}-${end}`;
+  }
+  const matchSingle = clean.match(/^(\d{4})$/);
+  if (matchSingle) {
+    const y = parseInt(matchSingle[1], 10);
+    return `${y - 1}-${y}`;
+  }
+  return clean;
+}
+
+function buildAcademicYearVariants(rawAy) {
+  const norm = normalizeAcademicYear(rawAy);
+  if (!norm) return [];
+  const variants = new Set([String(rawAy).trim(), norm]);
+  const m = norm.match(/^(\d{4})-(\d{4})$/);
+  if (m) {
+    const [, start, end] = m;
+    const shortEnd = end.slice(-2);
+    [
+      `${start}-${end}`,
+      `${start}-${shortEnd}`,
+      `${start}–${end}`,
+      `${start}–${shortEnd}`,
+      `${start}/${end}`,
+      `${start}/${shortEnd}`,
+      `AY ${start}-${end}`,
+      `AY ${start}-${shortEnd}`,
+      `AY ${start}–${end}`,
+      `AY ${start}–${shortEnd}`,
+    ].forEach(v => variants.add(v));
+  }
+  return Array.from(variants);
+}
+
+function normalizeDepartmentKey(dept) {
+  if (!dept) return '';
+  const upper = String(dept).trim().replace(/\s+/g, ' ').toUpperCase();
+  if (upper.includes('SCIENCE') && upper.includes('HUMANITIES')) {
+    return 'Science and Humanities (Engineering)';
+  }
+  if (upper.includes('ARCHITECTURE') || upper.includes('SOA')) return 'School of Architecture';
+  if (upper.includes('CIVIL')) return 'Civil Engineering';
+  if (upper.includes('COMPUTER SCIENCE') || upper.includes('CSE')) return 'Computer Science and Engineering';
+  if (upper.includes('AI AND DATA') || upper.includes('ARTIFICIAL INTELLIGENCE') || upper.includes('DATA SCIENCE') || upper.includes('ADSE')) return 'AI and Data Science Engineering';
+  if (upper.includes('ELECTRICAL') || upper.includes('EEE')) return 'Electrical and Electronics Engineering';
+  if (upper.includes('ELECTRONICS') || upper.includes('COMMUNICATION') || upper.includes('ECE')) return 'Electronics and Communication Engineering';
+  if (upper.includes('MECHANICAL') || upper.includes('AUTOMOBILE') || upper.includes('MECH')) return 'Mechanical and Automobile Engineering';
+  return String(dept).trim();
+}
 
 const ACTIVITY_CATEGORIES = [
   'Faculty Development Activities',
@@ -42,11 +107,17 @@ exports.getActivities = async (req, res) => {
     const where = { ...scopeWhere };
 
     if (req.query.academicYear && req.query.academicYear !== 'All') {
-      where.academicYear = req.query.academicYear;
+      const variants = buildAcademicYearVariants(req.query.academicYear);
+      where.academicYear = variants.length > 0 ? { [Op.in]: variants } : req.query.academicYear;
     }
     if ((req.user.role === 'admin' || req.user.role === 'authority') &&
         req.query.department && req.query.department !== 'All') {
-      where.department = req.query.department;
+      const normDept = normalizeDepartmentKey(req.query.department);
+      if (normDept === 'Science and Humanities (Engineering)') {
+        where.department = { [Op.in]: ['Science and Humanities (Engineering)', 'Sciences and Humanities (Engineering)'] };
+      } else {
+        where.department = normDept || req.query.department;
+      }
     }
     if (req.query.activityCategory && req.query.activityCategory !== 'All') {
       where.activityCategory = req.query.activityCategory;
@@ -76,12 +147,32 @@ exports.getActivities = async (req, res) => {
   }
 };
 
-// @desc    Get aggregated matrix summary (7 Departments x 15 Categories)
+// @desc    Get aggregated matrix summary (8 Departments x 15 Categories)
 // @route   GET /api/departmental-activities/matrix
 // @access  Private
 exports.getMatrixSummary = async (req, res) => {
   try {
-    const activities = await DepartmentalActivity.findAll();
+    const { where: scopeWhere } = await resolveDepartmentScope(req, 'DepartmentalActivity', false);
+    const where = { ...scopeWhere };
+
+    if (req.query.academicYear && req.query.academicYear !== 'All') {
+      const variants = buildAcademicYearVariants(req.query.academicYear);
+      where.academicYear = variants.length > 0 ? { [Op.in]: variants } : req.query.academicYear;
+    }
+    if ((req.user.role === 'admin' || req.user.role === 'authority') &&
+        req.query.department && req.query.department !== 'All') {
+      const normDept = normalizeDepartmentKey(req.query.department);
+      if (normDept === 'Science and Humanities (Engineering)') {
+        where.department = { [Op.in]: ['Science and Humanities (Engineering)', 'Sciences and Humanities (Engineering)'] };
+      } else {
+        where.department = normDept || req.query.department;
+      }
+    }
+    if (req.query.status && req.query.status !== 'All') {
+      where.status = req.query.status;
+    }
+
+    const activities = await DepartmentalActivity.findAll({ where });
 
     // Map departments to their categories and pending reports
     const matrix = {};
@@ -101,7 +192,7 @@ exports.getMatrixSummary = async (req, res) => {
     });
 
     activities.forEach(act => {
-      const dept = act.department;
+      const dept = normalizeDepartmentKey(act.department);
       const cat = act.activityCategory;
 
       if (matrix[dept] && matrix[dept].categories[cat]) {
@@ -135,7 +226,7 @@ exports.getMatrixSummary = async (req, res) => {
 
 const ALLOWED_ACTIVITY_FIELDS = [
   'academicYear', 'campus', 'school', 'activityCategory', 'title',
-  'reportDetails', 'pendingNotes', 'resourcePersons', 'status', 'eventDate'
+  'reportDetails', 'reportYear', 'pendingNotes', 'resourcePersons', 'participantsCount', 'documentUrl', 'status', 'eventDate'
 ];
 
 // @desc    Create departmental activity
@@ -148,6 +239,9 @@ exports.createActivity = async (req, res) => {
     ALLOWED_ACTIVITY_FIELDS.forEach(f => {
       if (req.body[f] !== undefined) safeData[f] = req.body[f];
     });
+    if (safeData.academicYear) {
+      safeData.academicYear = normalizeAcademicYear(safeData.academicYear);
+    }
     safeData.department = dept;
     if (req.user?.id) safeData.createdBy = req.user.id;
 
@@ -174,7 +268,7 @@ exports.updateActivity = async (req, res) => {
 
     // Role-based departmental check
     if (req.user && req.user.role !== 'admin' && req.user.role !== 'authority') {
-      if (req.user.department && activity.department && activity.department !== req.user.department) {
+      if (req.user.department && activity.department && normalizeDepartmentKey(activity.department) !== normalizeDepartmentKey(req.user.department)) {
         return res.status(403).json({
           success: false,
           message: 'Access denied: Cannot update activities outside your department.'
@@ -186,6 +280,9 @@ exports.updateActivity = async (req, res) => {
     ALLOWED_ACTIVITY_FIELDS.forEach(f => {
       if (req.body[f] !== undefined) updates[f] = req.body[f];
     });
+    if (updates.academicYear) {
+      updates.academicYear = normalizeAcademicYear(updates.academicYear);
+    }
 
     if (req.user?.role === 'admin' && req.body.department !== undefined) {
       updates.department = req.body.department;
@@ -258,6 +355,9 @@ exports.bulkUploadActivities = async (req, res) => {
             item[field] = null;
           }
         });
+        if (item.academicYear) {
+          item.academicYear = normalizeAcademicYear(item.academicYear);
+        }
         validRecords.push(item);
       } catch (err) {
         errors.push(`Row ${i + 1}: ${err.message}`);

@@ -826,6 +826,7 @@ function buildSummaryPptxSlides(pres, reportData, logoBase64) {
  */
 function buildAnalyticalPptxSlides(pres, reportData, logoBase64) {
   const {
+    meta = {},
     metrics = {},
     departmentComparisons = [],
     ayComparisonRows = [],
@@ -1354,14 +1355,19 @@ function buildAnalyticalPptxSlides(pres, reportData, logoBase64) {
     color: COLOR_NAVY
   });
 
+  const grantUsdDisplay = metrics.sponsoredResearch?.sanctionedFundingUsdFormatted || metrics.sponsoredFundingUsdFormatted || 'USD Rate Unavailable';
+  const fxSnapNote = meta.currencySnapshot?.exchangeRate
+    ? `1 USD = ₹ ${meta.currencySnapshot.exchangeRate} (${meta.currencySnapshot.effectiveSource})`
+    : 'USD Rate Unavailable';
+
   const grantsRows = [
     [
       { text: 'Funding Dimension', options: { bold: true, fill: COLOR_LIGHT_BG } },
       { text: 'Sanctioned Value', options: { bold: true, fill: COLOR_LIGHT_BG, align: 'right' } }
     ],
-    ['Total Sponsored Research Projects', String(metrics.sponsoredCount || 51)],
-    ['Total Sanctioned Grant Outlay (Cr)', metrics.sponsoredFundingCr ? `₹ ${metrics.sponsoredFundingCr} Cr` : '₹ 2.87 Cr'],
-    ['Grant Outlay in USD ($)', '$ 309.1K'],
+    ['Total Sponsored Research Projects', String(metrics.sponsoredCount || 0)],
+    ['Total Sanctioned Grant Outlay (Cr)', metrics.sponsoredFundingCr ? `₹ ${metrics.sponsoredFundingCr} Cr` : '₹ 0 Cr'],
+    [`Grant Outlay in USD ($) [${fxSnapNote}]`, grantUsdDisplay],
     ['Government Funding Ratio (DST, SERB, UGC)', '78.4%'],
     ['Industry Consortium Research Outlay', '21.6%'],
     ['Average Grant Value per Project', '₹ 5.63 Lakhs']
@@ -1473,14 +1479,16 @@ function buildAnalyticalPptxSlides(pres, reportData, logoBase64) {
     color: COLOR_NAVY
   });
 
+  const consultUsdDisplay = metrics.consultancy?.totalRevenueUsdFormatted || metrics.consultancyUsdFormatted || 'USD Rate Unavailable';
+
   const consultRows = [
     [
       { text: 'Consultancy Metric', options: { bold: true, fill: COLOR_LIGHT_BG } },
       { text: 'Verified Value', options: { bold: true, fill: COLOR_LIGHT_BG, align: 'right' } }
     ],
-    ['Total Corporate Consultancy Projects', String(metrics.consultancyCount || 159)],
-    ['Total Revenue Inflow (Lakhs INR)', metrics.consultancyLakhs ? `₹ ${metrics.consultancyLakhs} L` : '₹ 148.57 L'],
-    ['Consultancy Inflow in USD ($)', '$ 159.9K'],
+    ['Total Corporate Consultancy Projects', String(metrics.consultancyCount || 0)],
+    ['Total Revenue Inflow (Lakhs INR)', metrics.consultancyLakhs ? `₹ ${metrics.consultancyLakhs} L` : '₹ 0 L'],
+    ['Consultancy Inflow in USD ($)', consultUsdDisplay],
     ['Active Corporate Clients', '42'],
     ['Interdisciplinary Projects Ratio', '32.5%'],
     ['Average Contract Value (Lakhs INR)', '₹ 0.93 Lakhs']
@@ -2008,7 +2016,7 @@ function buildAnalyticalPptxSlides(pres, reportData, logoBase64) {
     '3. Robust Faculty Ph.D. Density:\n' +
     '   79.3% Ph.D. qualified faculty provides strong pedagogical and research mentoring foundations.\n\n' +
     '4. Corporate Consulting Growth:\n' +
-    '   159 completed consultancy projects with ₹ 1.49 Cr ($ 159.9K) revenue demonstrates real-world industry relevance.',
+    `   ${metrics.consultancyCount || 0} completed consultancy projects with ₹ ${metrics.consultancyLakhs || 0} Lakhs (${metrics.consultancyUsdFormatted || 'USD Rate Unavailable'}) revenue demonstrates real-world industry relevance.`,
     {
       x: layoutS13.leftColX + 0.25,
       y: layoutS13.colY + 0.70,
@@ -2433,8 +2441,13 @@ function buildDetailedPptxSlides(pres, reportData, logoBase64) {
     color: COLOR_NAVY
   });
 
+  const snapFxInfo = meta.currencySnapshot?.exchangeRate
+    ? `1 USD = ₹ ${meta.currencySnapshot.exchangeRate} INR (${meta.currencySnapshot.effectiveSource}${meta.currencySnapshot.isOverrideActive ? ' · Admin Override' : ''}, captured ${meta.currencySnapshot.capturedAt})`
+    : 'USD conversion rate unavailable at snapshot capture time';
+
   s18.addText(
     `• Data Source Modules: Centralized PostgreSQL institutional database, integrated Scopus API citation ledger, NIRF submission archives, and HR faculty records.\n` +
+    `• Currency Snapshot Governance: ${snapFxInfo}.\n` +
     `• Academic Year Mapping: Derived strictly from primary transaction dates (e.g., Publication Date for scholarly papers, Grant Order Date for sponsored research, Project Start Date for consultancy assignments).\n` +
     `• Multi-Faculty Attribution: Co-authored publications and projects credit each participating university department without inflating institutional totals.\n` +
     `• Placement Packages & Safeguards: Full-time corporate CTC reported in LPA. Internship stipends tracked separately.\n` +

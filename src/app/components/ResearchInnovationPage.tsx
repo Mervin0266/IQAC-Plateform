@@ -24,6 +24,7 @@ import {
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
 import { usePublicResearchAnalytics } from '../hooks/usePublicResearchAnalytics';
+import { ResearchInnovationTooltip } from './ResearchInnovationTooltip';
 import {
   ResponsiveContainer,
   BarChart,
@@ -70,6 +71,10 @@ const QUARTILE_COLORS: Record<string, string> = {
 };
 
 const PIE_COLORS = ['#2F4692', '#059669', '#D97706', '#7C3AED', '#0284C7', '#0D9488'];
+
+const LIGHT_BAR_CURSOR = { fill: 'rgba(15, 23, 42, 0.04)' };
+const LIGHT_LINE_CURSOR = { stroke: '#CBD5E1', strokeWidth: 1, strokeDasharray: '3 3' };
+const TOOLTIP_WRAPPER_STYLE: React.CSSProperties = { zIndex: 50, outline: 'none', pointerEvents: 'none' };
 
 export function ResearchInnovationPage({
   onNavigate,
@@ -449,7 +454,9 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="year" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={<ResearchInnovationTooltip />}
                       />
                       <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                       <Bar dataKey="scopus" name="Scopus" fill="#2F4692" radius={[3, 3, 0, 0]} />
@@ -487,7 +494,9 @@ export function ResearchInnovationPage({
                         ))}
                       </Pie>
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={<ResearchInnovationTooltip />}
                       />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
                     </PieChart>
@@ -515,8 +524,16 @@ export function ResearchInnovationPage({
                       <XAxis type="number" tick={{ fontSize: 11 }} />
                       <YAxis type="category" dataKey="shortName" tick={{ fontSize: 11, fontWeight: 600 }} />
                       <Tooltip
-                        formatter={(val: any, name: any, item: any) => [`${val} publications (${item.payload.percentage}%)`, item.payload.department]}
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={
+                          <ResearchInnovationTooltip
+                            formatter={(val: any, name: any, item: any) => [
+                              `${val} publications (${item.payload.percentage}%)`,
+                              item.payload.department
+                            ]}
+                          />
+                        }
                       />
                       <Bar dataKey="count" fill="#2F4692" radius={[0, 4, 4, 0]} />
                     </BarChart>
@@ -578,7 +595,9 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="year" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_LINE_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={<ResearchInnovationTooltip />}
                       />
                       <Area type="monotone" dataKey="citations" name="Citations" stroke="#059669" strokeWidth={2.5} fillOpacity={1} fill="url(#citeColor)" />
                     </AreaChart>
@@ -602,7 +621,9 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="bracket" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={<ResearchInnovationTooltip />}
                       />
                       <Bar dataKey="count" name="Publications" fill="#059669" radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -630,7 +651,9 @@ export function ResearchInnovationPage({
                       <YAxis yAxisId="left" orientation="left" tick={{ fontSize: 11 }} />
                       <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} stroke="#D97706" />
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={<ResearchInnovationTooltip />}
                       />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
                       <Bar yAxisId="left" dataKey="totalCitations" name="Total Citations" fill="#0D9488" radius={[4, 4, 0, 0]} />
@@ -694,11 +717,16 @@ export function ResearchInnovationPage({
                       <XAxis type="number" tick={{ fontSize: 11 }} />
                       <YAxis type="category" dataKey="agency" tick={{ fontSize: 11, fontWeight: 600 }} />
                       <Tooltip
-                        formatter={(val: any, name: any, item: any) => [
-                          `${val} projects (₹ ${item.payload.amountInrLakhs} L / $ ${item.payload.amountUsd?.toLocaleString()})`,
-                          'Funded Projects'
-                        ]}
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={
+                          <ResearchInnovationTooltip
+                            formatter={(val: any, name: any, item: any) => [
+                              `${val} projects (₹ ${item.payload.amountInrLakhs} L / $ ${item.payload.amountUsd?.toLocaleString()})`,
+                              'Funded Projects'
+                            ]}
+                          />
+                        }
                       />
                       <Bar dataKey="count" fill="#4F46E5" radius={[0, 4, 4, 0]} />
                     </BarChart>
@@ -722,11 +750,16 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="year" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        formatter={(val: any, name: any, item: any) => [
-                          `₹ ${val} Lakhs ($ ${item.payload.sanctionedUsd?.toLocaleString()})`,
-                          'Sanctioned Amount'
-                        ]}
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={
+                          <ResearchInnovationTooltip
+                            formatter={(val: any, name: any, item: any) => [
+                              `₹ ${val} Lakhs ($ ${item.payload.sanctionedUsd?.toLocaleString()})`,
+                              'Sanctioned Amount'
+                            ]}
+                          />
+                        }
                       />
                       <Bar dataKey="sanctionedInrLakhs" name="Sanctioned (₹ Lakhs)" fill="#4F46E5" radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -750,11 +783,16 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="shortName" tick={{ fontSize: 11, fontWeight: 600 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        formatter={(val: any, name: any, item: any) => [
-                          `₹ ${val} L ($ ${item.payload.amountUsd?.toLocaleString()}) · ${item.payload.projectCount} projects`,
-                          item.payload.department
-                        ]}
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={
+                          <ResearchInnovationTooltip
+                            formatter={(val: any, name: any, item: any) => [
+                              `₹ ${val} L ($ ${item.payload.amountUsd?.toLocaleString()}) · ${item.payload.projectCount} projects`,
+                              item.payload.department
+                            ]}
+                          />
+                        }
                       />
                       <Bar dataKey="amountInrLakhs" name="Sanctioned (₹ Lakhs)" fill="#2F4692" radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -824,7 +862,9 @@ export function ResearchInnovationPage({
                         <Cell fill="#D97706" />
                       </Pie>
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={<ResearchInnovationTooltip />}
                       />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
                     </PieChart>
@@ -848,7 +888,9 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="year" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={<ResearchInnovationTooltip />}
                       />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
                       <Bar dataKey="granted" name="Granted" fill="#059669" radius={[3, 3, 0, 0]} />
@@ -874,7 +916,9 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="shortName" tick={{ fontSize: 11, fontWeight: 600 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={<ResearchInnovationTooltip />}
                       />
                       <Bar dataKey="patents" name="Patents" fill="#D97706" radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -944,11 +988,15 @@ export function ResearchInnovationPage({
                         ))}
                       </Pie>
                       <Tooltip
-                        formatter={(val: any, name: any, item: any) => [
-                          `${val} projects (₹ ${item.payload.revenueInrLakhs} L / $ ${item.payload.revenueUsd?.toLocaleString()})`,
-                          item.payload.type
-                        ]}
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={
+                          <ResearchInnovationTooltip
+                            formatter={(val: any, name: any, item: any) => [
+                              `${val} projects (₹ ${item.payload.revenueInrLakhs} L / $ ${item.payload.revenueUsd?.toLocaleString()})`,
+                              item.payload.type
+                            ]}
+                          />
+                        }
                       />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
                     </PieChart>
@@ -972,11 +1020,16 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="year" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        formatter={(val: any, name: any, item: any) => [
-                          `₹ ${val} Lakhs ($ ${item.payload.revenueUsd?.toLocaleString()}) · ${item.payload.assignments} projects`,
-                          'Revenue'
-                        ]}
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={
+                          <ResearchInnovationTooltip
+                            formatter={(val: any, name: any, item: any) => [
+                              `₹ ${val} Lakhs ($ ${item.payload.revenueUsd?.toLocaleString()}) · ${item.payload.assignments} projects`,
+                              'Revenue'
+                            ]}
+                          />
+                        }
                       />
                       <Bar dataKey="revenueInrLakhs" name="Revenue (₹ Lakhs)" fill="#0D9488" radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -1000,11 +1053,16 @@ export function ResearchInnovationPage({
                       <XAxis dataKey="shortName" tick={{ fontSize: 11, fontWeight: 600 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip
-                        formatter={(val: any, name: any, item: any) => [
-                          `₹ ${val} L ($ ${item.payload.revenueUsd?.toLocaleString()}) · ${item.payload.assignments} assignments`,
-                          item.payload.department
-                        ]}
-                        contentStyle={{ backgroundColor: '#0B132B', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        cursor={LIGHT_BAR_CURSOR}
+                        wrapperStyle={TOOLTIP_WRAPPER_STYLE}
+                        content={
+                          <ResearchInnovationTooltip
+                            formatter={(val: any, name: any, item: any) => [
+                              `₹ ${val} L ($ ${item.payload.revenueUsd?.toLocaleString()}) · ${item.payload.assignments} assignments`,
+                              item.payload.department
+                            ]}
+                          />
+                        }
                       />
                       <Bar dataKey="revenueInrLakhs" name="Revenue (₹ Lakhs)" fill="#0D9488" radius={[4, 4, 0, 0]} />
                     </BarChart>
