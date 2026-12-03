@@ -39,9 +39,25 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function isFreshLoginUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.pathname === '/login' &&
+    new URLSearchParams(window.location.search).get('fresh') === 'true'
+  );
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const authEpochRef = React.useRef(0);
+
   const [user, setUser] = useState<User | null>(() => {
     if (typeof window !== 'undefined') {
+      // Do not hydrate a stale stored user on initial mount when entering /login?fresh=true
+      if (isFreshLoginUrl()) {
+        localStorage.removeItem('iqac_user');
+        localStorage.removeItem('token');
+        return null;
+      }
       try {
         const storedUser = localStorage.getItem('iqac_user');
         return storedUser ? JSON.parse(storedUser) : null;
@@ -53,6 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const logout = React.useCallback((redirectPath?: string | false | React.SyntheticEvent) => {
+    authEpochRef.current += 1;
     setUser(null);
     localStorage.removeItem('iqac_user');
     localStorage.removeItem('token');
@@ -79,12 +96,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') {
       const originalFetch = window.fetch;
       window.fetch = async (...args) => {
+        const requestEpoch = authEpochRef.current;
         const response = await originalFetch(...args);
         if (response.status === 401) {
           const url = typeof args[0] === 'string' ? args[0] : (args[0] as Request)?.url || '';
-          if (!url.includes('/api/auth/login')) {
+          if (
+            !url.includes('/api/auth/login') &&
+            !url.includes('/health') &&
+            requestEpoch === authEpochRef.current
+          ) {
             console.warn('[IQAC Auth] Received 401 Unauthorized from', url, '- session invalid or expired. Resetting session.');
-            logout();
+            const stayOnLogin = window.location.pathname === '/login';
+            logout(stayOnLogin ? false : undefined);
           }
         }
         return response;
@@ -97,8 +120,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Load user from localStorage on mount and verify session validity
   useEffect(() => {
+    if (isFreshLoginUrl()) {
+      return;
+    }
     const storedUser = localStorage.getItem('iqac_user');
     if (storedUser) {
+      const requestEpoch = authEpochRef.current;
       try {
         const parsed = JSON.parse(storedUser);
         setUser(parsed);
@@ -113,21 +140,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           fetch(`${baseUrl}/api/auth/me`, {
             headers: { Authorization: `Bearer ${parsed.token}` }
           }).then(res => {
+            if (requestEpoch !== authEpochRef.current) return;
             if (res.status === 401 || res.status === 403) {
               console.warn('[IQAC Auth] Stored session is invalid or expired. Resetting session.');
-              logout();
+              const stayOnLogin = typeof window !== 'undefined' && window.location.pathname === '/login';
+              logout(stayOnLogin ? false : undefined);
             }
           }).catch(err => {
             console.warn('[IQAC Auth] Auth session verification notice:', err);
           });
         }
       } catch (e) {
-        logout();
+        logout(false);
       }
     }
   }, [logout]);
 
-  const login = async (email: string, password: string, role: UserRole): Promise<LoginResult> => {
+  const login = React.useCallback(async (email: string, password: string, role: UserRole): Promise<LoginResult> => {
+    authEpochRef.current += 1;
     const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
     const isProductionHost = typeof window !== 'undefined' &&
       window.location.hostname !== 'localhost' &&
@@ -244,6 +274,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         effectivePermissions: u.effectivePermissions || undefined,
         assignedScopes: u.assignedScopes || undefined
       };
+      authEpochRef.current += 1;
       setUser(newUser);
       localStorage.setItem('iqac_user', JSON.stringify(newUser));
       if (newUser.token) {
@@ -256,7 +287,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       success: false,
       error: data?.message || 'Login failed. Please verify credentials.'
     };
-  };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>

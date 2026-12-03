@@ -81,18 +81,19 @@ const TEST_ACCOUNT_FIXTURES: Record<UserRole, TestAccountFixture> = {
   },
 };
 
+function isFreshLoginQuery(search: string): boolean {
+  return new URLSearchParams(search).get('fresh') === 'true';
+}
+
 export function LoginPage({ onBack }: LoginPageProps) {
   const { user, login, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // If entering with ?fresh=true (from public portal), ensure any active local session is cleared immediately
-  React.useEffect(() => {
-    const searchParams = new URLSearchParams(location.search);
-    if (searchParams.get('fresh') === 'true' && user) {
-      logout(false);
-    }
-  }, [location.search, user, logout]);
+  const hasFreshParam = isFreshLoginQuery(location.search);
+  const [isFreshInitializing, setIsFreshInitializing] = useState<boolean>(() => hasFreshParam);
+  const submitLockRef = React.useRef(false);
+  const isLoginReady = !isFreshInitializing && !hasFreshParam;
 
   const handleReturnHome = () => {
     if (onBack) {
@@ -119,6 +120,59 @@ export function LoginPage({ onBack }: LoginPageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittingSeconds, setSubmittingSeconds] = useState(0);
   const [error, setError] = useState('');
+
+  // Explicit fresh-login initialization lifecycle:
+  // 1. Detect ?fresh=true entry and lock interactive login controls until cleanup finishes
+  // 2. Clear any existing/stale session cleanly without triggering a redirect away from /login
+  // 3. Remove ?fresh=true using history replacement (without remounting LoginPage)
+  // 4. Enable the login form so the user's first click invokes POST /api/auth/login directly
+  React.useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    if (searchParams.get('fresh') !== 'true') {
+      setIsFreshInitializing(false);
+      return;
+    }
+
+    let active = true;
+    setIsFreshInitializing(true);
+    setError('');
+
+    const runFreshInitialization = async () => {
+      const hasStoredSession =
+        typeof window !== 'undefined' &&
+        Boolean(localStorage.getItem('iqac_user') || localStorage.getItem('token'));
+
+      if (user || hasStoredSession) {
+        logout(false);
+      }
+
+      // Allow session-clearing state updates to flush before removing ?fresh=true and unlocking
+      await Promise.resolve();
+      if (!active) return;
+
+      searchParams.delete('fresh');
+      const cleanedSearch = searchParams.toString();
+      navigate(
+        {
+          pathname: location.pathname,
+          search: cleanedSearch ? `?${cleanedSearch}` : '',
+          hash: location.hash,
+        },
+        { replace: true, state: location.state }
+      );
+
+      setIsFreshInitializing(false);
+    };
+
+    runFreshInitialization();
+
+    return () => {
+      active = false;
+    };
+    // Intentionally exclude `user`: reacting to `user` here would immediately call logout(false)
+    // when login() authenticates a new user if ?fresh=true were still present.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, location.search, location.hash, logout, navigate]);
 
   // Progressive timer when authenticating
   React.useEffect(() => {
@@ -148,6 +202,9 @@ export function LoginPage({ onBack }: LoginPageProps) {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isLoginReady || submitLockRef.current || isSubmitting) {
+      return;
+    }
     setError('');
 
     if (!selectedRole) {
@@ -155,11 +212,22 @@ export function LoginPage({ onBack }: LoginPageProps) {
       return;
     }
 
+    const trimmedEmail = username.trim();
+    if (!trimmedEmail || !password) {
+      setError('Please enter your official email address and password.');
+      return;
+    }
+
+    submitLockRef.current = true;
     setIsSubmitting(true);
     try {
-      const result = await login(username, password, selectedRole);
+      const result = await login(trimmedEmail, password, selectedRole);
       if (result.success) {
-        const destination = (location.state as any)?.from?.pathname || '/dashboard';
+        const rawFrom = (location.state as any)?.from;
+        const destination =
+          rawFrom?.pathname && rawFrom.pathname !== '/login'
+            ? `${rawFrom.pathname}${rawFrom.search || ''}${rawFrom.hash || ''}`
+            : '/dashboard';
         navigate(destination, { replace: true });
       } else {
         setError(result.error || 'Login failed. Please verify credentials, or wait a few moments if the server was sleeping.');
@@ -167,12 +235,14 @@ export function LoginPage({ onBack }: LoginPageProps) {
     } catch (err: any) {
       setError(err?.message || 'Unable to connect to backend API. Please verify backend status and VITE_API_URL.');
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   // Switch role and update both fields atomically
   const handleRoleSelect = (role: UserRole) => {
+    if (!isLoginReady || isSubmitting) return;
     setSelectedRole(role);
     setError('');
 
@@ -243,7 +313,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
               <span>Return to Public Portal</span>
             </button>
 
-            {user && !location.search.includes('fresh=true') && (
+            {user && isLoginReady && (
               <div className="mb-5 p-3.5 bg-blue-50/90 border border-blue-200 rounded-xl flex items-center justify-between text-xs text-blue-900 shadow-xs">
                 <div>
                   <p className="font-semibold text-blue-950">Active Session: {user.name || user.email}</p>
@@ -274,8 +344,19 @@ export function LoginPage({ onBack }: LoginPageProps) {
               <p className="text-xs text-slate-500 mt-1">Select your authorized role to access the workspace</p>
             </div>
 
+            {!isLoginReady && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-5 p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-2.5 text-xs text-slate-700"
+              >
+                <div className="w-3.5 h-3.5 border-2 border-[#2F4692] border-t-transparent rounded-full animate-spin flex-shrink-0" />
+                <span>Preparing fresh login session...</span>
+              </div>
+            )}
+
             {/* Role Cards List */}
-            <div className="space-y-3">
+            <div className={`space-y-3 ${!isLoginReady ? 'opacity-60 pointer-events-none' : ''}`} aria-busy={!isLoginReady}>
               {roles.map((role) => {
                 const RoleIcon = role.icon;
                 return (
@@ -344,7 +425,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
             <span>{onBack ? 'Return to Public Portal' : 'Back to role selection'}</span>
           </button>
 
-          {user && (
+          {user && isLoginReady && (
             <div className="mb-5 p-3.5 bg-blue-50/90 border border-blue-200 rounded-xl flex items-center justify-between text-xs text-blue-900 shadow-xs">
               <div>
                 <p className="font-semibold text-blue-950">Active Session: {user.name || user.email}</p>
@@ -395,8 +476,9 @@ export function LoginPage({ onBack }: LoginPageProps) {
                     <button
                       key={r}
                       type="button"
+                      disabled={!isLoginReady || isSubmitting}
                       onClick={() => handleRoleSelect(r)}
-                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all text-center truncate ${
+                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all text-center truncate disabled:opacity-60 ${
                         isActive
                           ? 'bg-[#2F4692] text-white shadow-xs'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -448,6 +530,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
                 placeholder="Enter official email address"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                disabled={!isLoginReady || isSubmitting}
                 required
                 className="border-slate-300 focus:border-[#2F4692] focus:ring-[#2F4692] text-xs h-9"
               />
@@ -464,6 +547,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
                   placeholder="Enter password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={!isLoginReady || isSubmitting}
                   required
                   className="border-slate-300 focus:border-[#2F4692] focus:ring-[#2F4692] text-xs h-9 pr-9"
                 />
@@ -482,10 +566,16 @@ export function LoginPage({ onBack }: LoginPageProps) {
             <div className="pt-2 space-y-2">
               <Button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={!isLoginReady || isSubmitting}
+                aria-busy={!isLoginReady || isSubmitting}
                 className="w-full bg-[#2F4692] hover:bg-[#243A7A] text-white font-semibold py-2.5 rounded-lg shadow-xs text-xs tracking-wider uppercase transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
               >
-                {isSubmitting ? (
+                {!isLoginReady ? (
+                  <>
+                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Preparing fresh session...</span>
+                  </>
+                ) : isSubmitting ? (
                   <>
                     <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     <span>
