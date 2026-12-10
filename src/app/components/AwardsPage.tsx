@@ -15,7 +15,7 @@ import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { useAuth } from '../contexts/AuthContext';
 import { useAcademicHierarchy } from '../hooks/useAcademicHierarchy';
-import { normalizeDepartmentName } from './FacultyDetailsPage';
+import { normalizeDepartmentName } from '../utils/facultyNormalizers';
 import { AppShell, PageHeader, StatCard } from './design-system';
 import { BulkUploadDialog } from './BulkUploadDialog';
 import { ClearModuleDataDialog } from './ClearModuleDataDialog';

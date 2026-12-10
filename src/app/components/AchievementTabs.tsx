@@ -21,7 +21,7 @@ export function AchievementTabs({ activeTab, setActiveTab }: AchievementTabsProp
             onClick={() => setActiveTab(tab.id)}
             className={`flex-1 py-2.5 px-4 text-xs font-semibold rounded-lg transition-all ${
               activeTab === tab.id
-                ? 'bg-[#0B132B] text-white shadow-xs'
+                ? 'bg-[#1C355B] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >

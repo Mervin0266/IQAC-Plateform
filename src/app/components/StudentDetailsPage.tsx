@@ -621,18 +621,18 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
                 <button
                   type="button"
                   onClick={() => setIsBulkUploadOpen(true)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-[#2957A4] bg-[#EEF3FB]/50 border border-[#2957A4]/30 hover:bg-[#EEF3FB] rounded-lg transition-colors shadow-xs"
                 >
-                  <Upload className="w-3.5 h-3.5 text-blue-600" />
+                  <Upload className="w-3.5 h-3.5 text-[#2957A4]" aria-hidden="true" />
                   <span>Bulk Upload</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => { resetForm(); setIsAddModalOpen(true); }}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-white bg-[#2957A4] hover:bg-[#1E407A] rounded-lg transition-colors shadow-xs"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Add Student</span>
                 </button>
               </>
@@ -646,8 +646,11 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
         {/* Card 1: Total Students with Gender Breakdown Popover */}
         <div
           className="relative group"
+          tabIndex={0}
           onMouseEnter={() => setHoveredCard('total')}
           onMouseLeave={() => setHoveredCard(null)}
+          onFocus={() => setHoveredCard('total')}
+          onBlur={() => setHoveredCard(null)}
         >
           <StatCard
             title="Total Students"
@@ -700,8 +703,11 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
         {/* Card 2: UG Students with Gender Breakdown Popover */}
         <div
           className="relative group"
+          tabIndex={0}
           onMouseEnter={() => setHoveredCard('ug')}
           onMouseLeave={() => setHoveredCard(null)}
+          onFocus={() => setHoveredCard('ug')}
+          onBlur={() => setHoveredCard(null)}
         >
           <StatCard
             title="UG Students"
@@ -746,8 +752,11 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
         {/* Card 3: PG & Scholars with Gender Breakdown Popover */}
         <div
           className="relative group"
+          tabIndex={0}
           onMouseEnter={() => setHoveredCard('pg')}
           onMouseLeave={() => setHoveredCard(null)}
+          onFocus={() => setHoveredCard('pg')}
+          onBlur={() => setHoveredCard(null)}
         >
           <StatCard
             title="PG & Scholars"
@@ -792,8 +801,11 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
         {/* Card 4: Active Students with Breakdown Popover */}
         <div
           className="relative group"
+          tabIndex={0}
           onMouseEnter={() => setHoveredCard('active')}
           onMouseLeave={() => setHoveredCard(null)}
+          onFocus={() => setHoveredCard('active')}
+          onBlur={() => setHoveredCard(null)}
         >
           <StatCard
             title="Active Students"
@@ -872,8 +884,11 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
         {/* Card 5: Academic Departments with Fixed 2-Level Hover Popover */}
         <div
           className="relative group"
+          tabIndex={0}
           onMouseEnter={() => setHoveredCard('depts')}
           onMouseLeave={() => { setHoveredCard(null); setHoveredDept(null); }}
+          onFocus={() => setHoveredCard('depts')}
+          onBlur={() => { setHoveredCard(null); setHoveredDept(null); }}
         >
           <StatCard
             title="Academic Departments"
@@ -934,34 +949,34 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
                         onMouseEnter={() => setHoveredDept(deptItem.department)}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="bg-slate-900 text-white rounded-xl shadow-2xl p-3 text-xs border border-slate-800 animate-in fade-in slide-in-from-right-2 duration-150">
-                          <div className="pb-1.5 mb-1.5 border-b border-slate-700/80">
-                            <p className="font-bold text-[11px] text-white truncate">{deptItem.department}</p>
-                            <p className="text-[10px] text-slate-400">Gender Distribution (Level 2)</p>
+                        <div className="bg-white text-[#201E1E] rounded-xl shadow-2xl p-3 text-xs border border-[#E2E8F0] animate-in fade-in slide-in-from-right-2 duration-150">
+                          <div className="pb-1.5 mb-2 border-b border-[#E2E8F0]">
+                            <p className="font-semibold text-[11px] text-[#201E1E] truncate">{deptItem.department}</p>
+                            <p className="text-[10px] text-[#475569]">Gender Distribution (Level 2)</p>
                           </div>
                           <div className="space-y-1.5">
-                            <div className="flex items-center justify-between text-blue-200 bg-blue-950/60 p-1.5 rounded border border-blue-800/50">
-                              <span className="text-[11px]">Boys</span>
-                              <span className="font-mono font-bold text-white">
+                            <div className="flex items-center justify-between text-[#2957A4] bg-[#EEF3FB] p-1.5 rounded border border-[#2957A4]/20">
+                              <span className="text-[11px] font-medium">Boys</span>
+                              <span className="font-mono font-bold text-[#201E1E]">
                                 {(deptItem.gender?.boys || 0).toLocaleString()}{' '}
-                                <span className="text-[10px] text-blue-300 font-normal">
+                                <span className="text-[10px] text-[#2957A4] font-normal">
                                   ({deptItem.count > 0 ? (((deptItem.gender?.boys || 0) / deptItem.count) * 100).toFixed(1) : 0}%)
                                 </span>
                               </span>
                             </div>
-                            <div className="flex items-center justify-between text-pink-200 bg-pink-950/60 p-1.5 rounded border border-pink-800/50">
-                              <span className="text-[11px]">Girls</span>
-                              <span className="font-mono font-bold text-white">
+                            <div className="flex items-center justify-between text-[#9D174D] bg-[#FDF2F8] p-1.5 rounded border border-[#FBCFE8]">
+                              <span className="text-[11px] font-medium">Girls</span>
+                              <span className="font-mono font-bold text-[#201E1E]">
                                 {(deptItem.gender?.girls || 0).toLocaleString()}{' '}
-                                <span className="text-[10px] text-pink-300 font-normal">
+                                <span className="text-[10px] text-[#9D174D] font-normal">
                                   ({deptItem.count > 0 ? (((deptItem.gender?.girls || 0) / deptItem.count) * 100).toFixed(1) : 0}%)
                                 </span>
                               </span>
                             </div>
                             {((deptItem.gender?.other || 0) > 0 || (deptItem.gender?.notSpecified || 0) > 0) && (
-                              <div className="flex items-center justify-between text-slate-300 bg-slate-800 p-1.5 rounded text-[11px]">
+                              <div className="flex items-center justify-between text-[#475569] bg-[#F8FAFC] p-1.5 rounded border border-[#E2E8F0] text-[11px]">
                                 <span>Other / Unspecified</span>
-                                <span className="font-mono font-bold text-white">
+                                <span className="font-mono font-bold text-[#201E1E]">
                                   {((deptItem.gender?.other || 0) + (deptItem.gender?.notSpecified || 0)).toLocaleString()}
                                 </span>
                               </div>
@@ -995,43 +1010,46 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
         totalResults={totalCount}
         resultLabel={`students (of ${(activeStats.total || totalCount).toLocaleString()} total)`}
         actions={
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
+          <div className="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0]" role="group" aria-label="Student view modes">
             <button
               type="button"
+              aria-pressed={viewMode === 'table'}
               onClick={() => setViewMode('table')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-colors ${
                 viewMode === 'table'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium'
+                  ? 'bg-white text-[#2957A4] shadow-xs border border-[#E2E8F0] font-semibold'
+                  : 'text-[#475569] hover:text-[#201E1E] hover:bg-white/60 font-medium'
               }`}
             >
-              <TableIcon className="w-3.5 h-3.5" />
+              <TableIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Matrix</span>
             </button>
 
             <button
               type="button"
+              aria-pressed={viewMode === 'cards'}
               onClick={() => setViewMode('cards')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-colors ${
                 viewMode === 'cards'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium'
+                  ? 'bg-white text-[#2957A4] shadow-xs border border-[#E2E8F0] font-semibold'
+                  : 'text-[#475569] hover:text-[#201E1E] hover:bg-white/60 font-medium'
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Profiles</span>
             </button>
 
             <button
               type="button"
+              aria-pressed={viewMode === 'analytics'}
               onClick={() => setViewMode('analytics')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-colors ${
                 viewMode === 'analytics'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium'
+                  ? 'bg-white text-[#2957A4] shadow-xs border border-[#E2E8F0] font-semibold'
+                  : 'text-[#475569] hover:text-[#201E1E] hover:bg-white/60 font-medium'
               }`}
             >
-              <BarChart3 className="w-3.5 h-3.5" />
+              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Analytics</span>
             </button>
           </div>
@@ -1039,9 +1057,10 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
       >
         {/* AY Filter */}
         <select
+          aria-label="Filter students by Academic Year"
           value={academicYearFilter}
           onChange={e => setAcademicYearFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="All">All Academic Years</option>
           {availableAcademicYears.map(yr => (
@@ -1051,9 +1070,10 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
 
         {/* Dept Filter */}
         <select
+          aria-label="Filter students by Department"
           value={departmentFilter}
           onChange={e => setDepartmentFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[200px]"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4] max-w-[200px]"
         >
           <option value="All">All Departments</option>
           {departmentsList.map((d, i) => (
@@ -1063,9 +1083,10 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
 
         {/* Level Filter */}
         <select
+          aria-label="Filter students by Program Level"
           value={programLevelFilter}
           onChange={e => setProgramLevelFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="All">All Program Levels</option>
           <option value="UG">UG (Undergraduate)</option>
@@ -1075,9 +1096,10 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
 
         {/* Status Filter */}
         <select
+          aria-label="Filter students by Status"
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="All">All Statuses</option>
           <option value="Active">Active</option>
@@ -1087,9 +1109,10 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
 
         {/* Gender Filter */}
         <select
+          aria-label="Filter students by Gender"
           value={genderFilter}
           onChange={e => setGenderFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="All">All Genders</option>
           <option value="Male">Male (Boys)</option>
@@ -1100,9 +1123,10 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
 
         {/* Sort By */}
         <select
+          aria-label="Sort student records"
           value={sortBy}
           onChange={e => setSortBy(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="registerNumber-asc">Sort: Reg No (Asc)</option>
           <option value="name-asc">Sort: Name (A-Z)</option>
@@ -1112,15 +1136,15 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
 
           {/* View Mode 1: Table Matrix */}
           {viewMode === 'table' && (
-            <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
-              <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC]">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-700">Displaying Students:</span>
-                  <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200/80">
+                  <span className="text-xs font-semibold text-[#201E1E]">Displaying Students:</span>
+                  <span className="text-xs font-semibold text-[#2957A4] bg-[#EEF3FB] px-2 py-0.5 rounded border border-[#2957A4]/20 tabular-nums">
                     {students.length} of {totalCount.toLocaleString()}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400">Official student registry and enrollment metrics</p>
+                <p className="text-xs text-[#475569]">Official student registry and enrollment metrics</p>
               </div>
 
               <div
@@ -1128,24 +1152,24 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
                 className={`overflow-x-auto ${isStudentTableVirtual ? 'max-h-[620px] overflow-y-auto' : ''}`}
               >
                 <table className="w-full text-left border-collapse">
-                  <thead className={isStudentTableVirtual ? 'sticky top-0 z-10 bg-slate-50/95 backdrop-blur-xs shadow-[0_1px_0_#E2E8F0]' : ''}>
-                    <tr className="bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                      <th className="py-3 px-4">Register No</th>
-                      <th className="py-3 px-4">Student Name</th>
-                      <th className="py-3 px-4">Department & Course</th>
-                      <th className="py-3 px-4 text-center">Level</th>
-                      <th className="py-3 px-4">Class / Batch</th>
-                      <th className="py-3 px-4 text-center">AY</th>
-                      <th className="py-3 px-4 text-center">Status</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+                  <thead className={isStudentTableVirtual ? 'sticky top-0 z-10 bg-[#F8FAFC]/95 backdrop-blur-xs shadow-[0_1px_0_#E2E8F0]' : ''}>
+                    <tr className="bg-[#F8FAFC] text-xs font-semibold text-[#475569] uppercase tracking-wider border-b border-[#E2E8F0]">
+                      <th scope="col" className="py-3 px-4">Register No</th>
+                      <th scope="col" className="py-3 px-4">Student Name</th>
+                      <th scope="col" className="py-3 px-4">Department &amp; Course</th>
+                      <th scope="col" className="py-3 px-4 text-center">Level</th>
+                      <th scope="col" className="py-3 px-4">Class / Batch</th>
+                      <th scope="col" className="py-3 px-4 text-center">AY</th>
+                      <th scope="col" className="py-3 px-4 text-center">Status</th>
+                      <th scope="col" className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                  <tbody className="divide-y divide-[#E2E8F0]/80 text-xs text-[#201E1E]">
                     {filteredStudents.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-12 text-center text-slate-400">
-                          <GraduationCap className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                          <p className="font-semibold text-sm">No student records found</p>
+                        <td colSpan={8} className="py-12 text-center text-[#475569]">
+                          <GraduationCap className="w-8 h-8 mx-auto mb-2 text-[#475569]" aria-hidden="true" />
+                          <p className="font-semibold text-sm text-[#201E1E]">No student records found</p>
                           <p className="text-xs mt-0.5">Try changing filters or uploading student data</p>
                         </td>
                       </tr>
@@ -1178,22 +1202,22 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
                                     {st.name}
                                   </p>
                                   {st.email && (
-                                    <p className="text-[11px] text-slate-500 font-mono mt-0.5">{st.email}</p>
+                                    <p className="text-xs text-slate-500 font-mono mt-0.5">{st.email}</p>
                                   )}
                                 </div>
                               </td>
 
                               <td className="py-3 px-4">
-                                <p className="font-medium text-slate-800 text-[11px] truncate max-w-[220px]">
+                                <p className="font-medium text-slate-800 text-xs truncate max-w-[220px]">
                                   {st.course || st.department}
                                 </p>
-                                <p className="text-[10px] text-slate-400 truncate max-w-[220px]">
+                                <p className="text-[11px] text-slate-400 truncate max-w-[220px]">
                                   {st.department}
                                 </p>
                               </td>
 
                               <td className="py-3 px-4 text-center">
-                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${
                                   (st.programLevel || 'UG').toUpperCase() === 'UG'
                                     ? 'bg-slate-100 text-slate-700 border-slate-200/80'
                                     : 'bg-blue-50 text-blue-700 border-blue-200/80'
@@ -1204,17 +1228,17 @@ export function StudentDetailsPage({ onNavigate }: StudentDetailsPageProps) {
 
                               <td className="py-3 px-4">
                                 <p className="font-medium text-slate-800">{st.className || '—'}</p>
-                                <p className="text-[10px] text-slate-400 font-mono">{st.batch || '—'}</p>
+                                <p className="text-[11px] text-slate-400 font-mono">{st.batch || '—'}</p>
                               </td>
 
                               <td className="py-3 px-4 text-center">
-                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono">
+                                <span className="inline-block whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono">
                                   {st.academicYear || '2024-25'}
                                 </span>
                               </td>
 
                               <td className="py-3 px-4 text-center">
-                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${
                                   st.status === 'Active'
                                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
                                     : st.status === 'Graduated'

@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Label } from './ui/label';
 import { useAuth } from '../contexts/AuthContext';
 import { useAcademicHierarchy } from '../hooks/useAcademicHierarchy';
-import { normalizeDepartmentName } from './FacultyDetailsPage';
+import { normalizeDepartmentName } from '../utils/facultyNormalizers';
 import { AppShell, PageHeader, StatCard } from './design-system';
 import { useExchangeRate, formatRawInrWithUsd } from '../hooks/useExchangeRate';
 import { ExchangeRateConfigDialog } from './ExchangeRateConfigDialog';

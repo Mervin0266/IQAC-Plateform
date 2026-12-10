@@ -212,7 +212,7 @@ export function IndustryConnectsPage({ onNavigate, isPublicView = false }: Indus
               <button
                 onClick={() => setViewMode('cards')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'cards' ? 'bg-white text-[#2f4692] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  viewMode === 'cards' ? 'bg-white text-[#2855B9] shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export function IndustryConnectsPage({ onNavigate, isPublicView = false }: Indus
               <button
                 onClick={() => setViewMode('table')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'table' ? 'bg-white text-[#2f4692] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  viewMode === 'table' ? 'bg-white text-[#2855B9] shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <TableIcon className="w-3.5 h-3.5" />
@@ -278,7 +278,7 @@ export function IndustryConnectsPage({ onNavigate, isPublicView = false }: Indus
               {/* Recent Industry Engagements */}
               <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
                 <h3 className="text-base font-black text-slate-900 mb-4 flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-[#2f4692]" /> Recent Collaborative Engagements & Hackathons
+                  <Calendar className="w-5 h-5 text-[#2855B9]" /> Recent Collaborative Engagements & Hackathons
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {activities.map((act) => (
@@ -321,7 +321,7 @@ export function IndustryConnectsPage({ onNavigate, isPublicView = false }: Indus
                       <td className="py-3.5 px-4 font-bold text-slate-900">{partner.name}</td>
                       <td className="py-3.5 px-4">{partner.category}</td>
                       <td className="py-3.5 px-4 font-medium">{partner.domain}</td>
-                      <td className="py-3.5 px-4 text-center font-mono font-bold text-[#2f4692]">{partner.mous}</td>
+                      <td className="py-3.5 px-4 text-center font-mono font-bold text-[#2855B9]">{partner.mous}</td>
                       <td className="py-3.5 px-4 text-center font-mono font-bold text-emerald-700">{partner.projects}</td>
                       <td className="py-3.5 px-4 text-center">
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">

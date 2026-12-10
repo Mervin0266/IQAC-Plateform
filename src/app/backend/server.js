@@ -202,6 +202,7 @@ app.use('/api/system', require('./routes/system'));
 app.use('/api/admin', require('./routes/systemAdmin'));
 app.use('/api/research-reports', require('./routes/researchReports'));
 app.use('/api/institutional-analytics', require('./routes/institutionalAnalytics'));
+app.use('/api/nirf-reports', require('./routes/nirfReports'));
 app.use('/api/jobs', require('./routes/jobRoutes'));
 app.use('/api/storage', require('./routes/storageRoutes'));
 app.use('/api/public', require('./routes/publicOverview'));

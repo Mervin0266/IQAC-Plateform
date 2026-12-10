@@ -229,13 +229,13 @@ export function DocumentGrid({ activeTab, filters, documents = [], onRefresh }: 
 
   if (filteredDocuments.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <FileText className="w-8 h-8 text-gray-400" />
+      <div className="bg-white rounded-xl shadow-xs border border-[#E2E8F0] p-12 text-center">
+        <div className="w-14 h-14 bg-[#F8FAFC] border border-[#E2E8F0] rounded-full flex items-center justify-center mx-auto mb-4">
+          <FileText className="w-7 h-7 text-[#475569]" aria-hidden="true" />
         </div>
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No documents found</h3>
-        <p className="text-gray-500 mb-6">
-          {Object.values(filters).some(value => value) 
+        <h3 className="text-base font-semibold text-[#201E1E] mb-1.5">No documents found</h3>
+        <p className="text-xs text-[#475569] max-w-md mx-auto">
+          {Object.values(filters).some(value => value)
             ? 'Try adjusting your filters or upload a new document.'
             : `No ${activeTab.replace('-', ' ')} documents have been uploaded yet.`
           }

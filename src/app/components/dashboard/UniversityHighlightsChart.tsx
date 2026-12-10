@@ -24,14 +24,14 @@ export function UniversityHighlightsChart({ data }: UniversityHighlightsChartPro
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#4B5563' }} />
-            <YAxis tick={{ fontSize: 11, fill: '#4B5563' }} />
+            <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#4B5563' }} />
+            <YAxis tick={{ fontSize: 12, fill: '#4B5563' }} />
             <Tooltip content={<CustomTooltip />} />
             <Line
               type="monotone"
               dataKey="publications"
               name="Publications"
-              stroke="#2f4692"
+              stroke="#2855B9"
               strokeWidth={2}
               dot={{ r: 3 }}
             />

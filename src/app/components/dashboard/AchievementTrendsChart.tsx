@@ -25,8 +25,8 @@ export function AchievementTrendsChart({ data }: AchievementTrendsChartProps) {
           <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id="colorStudents" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#2f4692" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="#2f4692" stopOpacity={0.1} />
+                <stop offset="5%" stopColor="#2855B9" stopOpacity={0.8} />
+                <stop offset="95%" stopColor="#2855B9" stopOpacity={0.1} />
               </linearGradient>
               <linearGradient id="colorFaculty" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
@@ -34,14 +34,14 @@ export function AchievementTrendsChart({ data }: AchievementTrendsChartProps) {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#4B5563' }} />
-            <YAxis tick={{ fontSize: 11, fill: '#4B5563' }} />
+            <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#4B5563' }} />
+            <YAxis tick={{ fontSize: 12, fill: '#4B5563' }} />
             <Tooltip content={<CustomTooltip />} />
             <Area
               type="monotone"
               dataKey="students"
               name="Students"
-              stroke="#2f4692"
+              stroke="#2855B9"
               strokeWidth={2}
               fillOpacity={1}
               fill="url(#colorStudents)"

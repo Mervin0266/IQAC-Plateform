@@ -3277,7 +3277,7 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
               return (
                 <div key={s.id} className="flex items-center gap-1.5 shrink-0">
                   <span
-                    className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${
+                    className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold ${
                       isCurrent
                         ? 'bg-[#2F4692] text-white shadow-xs ring-2 ring-[#2F4692]/20'
                         : isPassed
@@ -3314,65 +3314,65 @@ export function BulkUploadDialog({ isOpen, onClose, token: propToken, onSuccess,
             <div className="space-y-2 flex-1">
               <div>
                 <p className="font-bold text-slate-900 text-xs">Spreadsheet Column Requirements</p>
-                <p className="text-slate-500 text-[11px] mt-0.5">
+                <p className="text-slate-500 text-xs mt-0.5">
                   Your uploaded file columns must map to the standardized headers below. Mandatory fields are marked with **:
                 </p>
               </div>
 
               {isSponsored ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   Project Title**, Principal Investigator**, Co-Investigators, Funding Agency**, Scheme / Program, Agency Type, Sanction Order No, Sanction Date, Sanction Year, Start Date, End Date, Project Duration, Sanctioned Amount (INR), Amount Received (INR), Status, Progress (%), Department, Sanction Letter, Fund Receipt / Utilization Certificate (UC), Project URL, Description
                 </p>
               ) : isPatent ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   Title**, Inventors**, Application No, Patent No, Status, Patent Type, Department, Filing Date, Publication Date (Publication Year auto-derived), Grant Date, License Date, Commercial Partner, Revenue Generated (INR), Patent URL, Proof, Abstract
                 </p>
               ) : isAwards ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   EmpId**, Name of Recognition**, Description, Date of Recognition**, Recognised Agency Type**, Recognising Agency Name, Proof URL
                 </p>
               ) : isEContent ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   EmpId**, Title**, E-Content Platform**, Publication Date**, Content Type** (Allowed: SINGLE_MODULE, ENTIRE_COURSE, MULTIPLE_MODULE), URL, Proof URL
                 </p>
               ) : isProfessionalDevelopment ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   {MODULE_UPLOAD_CONFIGS['professional-developments'].columns.map(c => c.mandatory ? `${c.header}**` : c.header).join(', ')}
                 </p>
               ) : isInvitedTalk ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   {MODULE_UPLOAD_CONFIGS['invited-talks'].columns.map(c => c.mandatory ? `${c.header}**` : c.header).join(', ')}
                 </p>
               ) : isPeriodical ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   {MODULE_UPLOAD_CONFIGS['periodicals'].columns.map(c => c.mandatory ? `${c.header}**` : c.header).join(', ')}
                 </p>
               ) : isPublication ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   Author Name**, Title**, Journal Name**, Journal Type, Department, Academic Year, Publication Date, DOI, ISSN, Volume, Issue, Page Number, Impact Factor, Citations, URL, Abstract
                 </p>
               ) : isConsultancy ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   EmpId**, Name of Consultancy Project**, Agency Name**, Agency Contact Email, Agency Contact Number, Start Date** (Consultancy Start Year auto-derived), Expected End Date, Project Type**, Actual Completion Date, Project Status**, Contract Value (INR in Lakhs), Revenue Generated (INR in Lakhs), Amount Received (INR in Lakhs), Scope of Work / Deliverables Summary, Agreement / Work Order, Invoice, Payment Receipt
                 </p>
               ) : isFaculty ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   EmpId**, Name**, Designation**, Department**, Gender, Date of birth, PanCard No, Date Of Joining, Previous Teaching Experince Years, Previous Teaching Experince Months, Previous Industry Experince Years, Previous Industry Experince Months, Qualification Level, Highest Qualification, Experience in CU - Years, Experience in CU - Months
                 </p>
               ) : isStudent ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[10px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   Register No**, Student Name**, Class Name, Application No, Gender, Date Of Birth, Mobile No, Nationality, Caste, Current City, Current State, Permanent City, Permanent State, Parent Mobile No, Handicapped, Handicapped Description, Campus, Disability: (YES/NO), Department, Program Level
                 </p>
               ) : isDepartment ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   Code**, Name**, HOD Name, HOD Email, Established Year, Phone, Description
                 </p>
               ) : isPlacement ? (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   Register Number**, Name**, AY (Academic Year)**, Department**, Course, Company**, Package**
                 </p>
               ) : (
-                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-[11px] leading-relaxed">
+                <p className="font-mono bg-white p-2 rounded-lg border border-slate-200 text-slate-700 select-all break-all text-xs leading-relaxed">
                   title**, category**, date**, year**, description, subcategory, achieverType, rank, score, organization, location, participants, impact, status
                 </p>
               )}

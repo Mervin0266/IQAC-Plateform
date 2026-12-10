@@ -1276,7 +1276,7 @@ export function PublicationsPage({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Journal Quartiles</span>
-            <span className="text-[10px] font-semibold text-[#2855B9] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+            <span className="text-[11px] font-semibold text-[#2855B9] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
               Scopus CiteScore
             </span>
           </div>
@@ -1333,7 +1333,7 @@ export function PublicationsPage({
                   aria-haspopup="dialog"
                   aria-expanded={isHovered}
                 >
-                  <span className="text-[10px] font-bold">{q}</span>
+                  <span className="text-xs font-bold">{q}</span>
                   <span className="text-sm font-extrabold">{count}</span>
                 </button>
               );
@@ -1364,13 +1364,13 @@ export function PublicationsPage({
               >
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
                   <div className="flex items-center gap-1.5">
-                    <span className={`px-2 py-0.5 text-[11px] font-bold rounded-md border ${qMeta.badge}`}>
+                    <span className={`px-2 py-0.5 text-xs font-bold rounded-md border ${qMeta.badge}`}>
                       {qMeta.label}
                     </span>
-                    <span className="text-[10px] text-slate-500 hidden sm:inline">({qMeta.rank})</span>
+                    <span className="text-[11px] text-slate-500 hidden sm:inline">({qMeta.rank})</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-bold text-slate-800 font-mono">
+                    <span className="text-xs font-bold text-slate-800 font-mono">
                       {qCount} {qCount === 1 ? 'publication' : 'publications'}
                     </span>
                     {pinnedQuartile && (
@@ -1390,9 +1390,9 @@ export function PublicationsPage({
                   </div>
                 </div>
 
-                <div className="text-[11px] font-semibold text-slate-600 mb-1.5 flex items-center justify-between">
+                <div className="text-xs font-semibold text-slate-600 mb-1.5 flex items-center justify-between">
                   <span>Department Breakdown</span>
-                  <span className="text-[10px] font-normal text-slate-400">
+                  <span className="text-[11px] font-normal text-slate-400">
                     {deptEntries.length} {deptEntries.length === 1 ? 'department' : 'departments'}
                   </span>
                 </div>
@@ -1413,7 +1413,7 @@ export function PublicationsPage({
                             </span>
                             <span className="font-bold text-slate-900 font-mono shrink-0 ml-2">
                               {deptCount}{' '}
-                              <span className="text-[10px] font-normal text-slate-400">
+                              <span className="text-[11px] font-normal text-slate-400">
                                 ({share}%)
                               </span>
                             </span>
@@ -1430,14 +1430,14 @@ export function PublicationsPage({
                   )}
                 </div>
 
-                <div className="mt-2.5 pt-2 border-t border-slate-100 text-[10px] text-slate-500 leading-tight">
+                <div className="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-500 leading-tight">
                   <span className="font-semibold text-slate-600">Note:</span> Multi-department co-authored papers count once under every contributing department. Department sum ({totalDeptAttributions}) may exceed distinct publications ({qCount}).
                 </div>
               </div>
             );
           })()}
 
-          <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-100">
+          <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
             <span>Unavailable / Other:</span>
             <button
               type="button"
@@ -1476,7 +1476,7 @@ export function PublicationsPage({
           {/* Filters Row */}
           <div className="flex flex-wrap items-center gap-2.5 w-full xl:w-auto justify-start sm:justify-end">
             {/* Journal Type Filter */}
-            <div className="w-36">
+            <div className="w-44">
               <Select value={selectedJournalType} onValueChange={setSelectedJournalType}>
                 <SelectTrigger className="h-9 text-xs border-gray-200 bg-white">
                   <SelectValue placeholder="Journal Type" />
@@ -1636,7 +1636,7 @@ export function PublicationsPage({
                   <th className="p-3 text-right pr-4 min-w-[100px]">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-[13px]">
+              <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-[14px]">
                 {isPubTableVirtual && pubTablePaddingTop > 0 && (
                   <tr style={{ height: `${pubTablePaddingTop}px` }} aria-hidden="true" className="border-0 p-0 pointer-events-none">
                     <td colSpan={10} style={{ padding: 0, border: 0, height: `${pubTablePaddingTop}px` }} />

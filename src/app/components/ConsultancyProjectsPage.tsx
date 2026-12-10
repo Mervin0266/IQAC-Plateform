@@ -1019,7 +1019,7 @@ export function ConsultancyProjectsPage({
                   <th className="py-3 px-4 text-right">Revenue (INR / USD)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-[13px]">
+              <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-[14px]">
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-slate-500">
@@ -1420,7 +1420,7 @@ export function ConsultancyProjectsPage({
                   <th className="py-3 px-3.5 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-[13px]">
+              <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-[14px]">
                 {filteredProjects.map((project, idx) => (
                   <tr key={project.id} className="hover:bg-[#F1F5F9] transition-colors group">
                     <td className="py-3 px-3.5 text-center font-mono text-gray-400">{idx + 1}</td>

@@ -831,7 +831,7 @@ export function InstitutionalReportGeneratorDialog({
                       : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
                     isCurrent
                       ? 'bg-white text-[#2855B9]'
                       : isPassed
@@ -901,7 +901,7 @@ export function InstitutionalReportGeneratorDialog({
                       checked={saveAsSystemTemplate}
                       onCheckedChange={c => setSaveAsSystemTemplate(Boolean(c))}
                     />
-                    <span className="text-[11px] font-semibold text-indigo-900">
+                    <span className="text-xs font-semibold text-indigo-900">
                       Publish as Official System Template (Visible to all users, locked from non-admin editing)
                     </span>
                   </label>
@@ -909,7 +909,7 @@ export function InstitutionalReportGeneratorDialog({
               </div>
 
               {savedConfigs.length === 0 ? (
-                <p className="text-[11px] text-slate-500 italic">No saved configurations yet. Save your favorite report setup above.</p>
+                <p className="text-xs text-slate-500 italic">No saved configurations yet. Save your favorite report setup above.</p>
               ) : (
                 <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                   {savedConfigs.map(cfg => (
@@ -918,17 +918,17 @@ export function InstitutionalReportGeneratorDialog({
                         <div className="flex items-center gap-1.5">
                           <p className="font-semibold text-slate-900 text-xs">{cfg.name}</p>
                           {cfg.isSystemTemplate && (
-                            <Badge className="text-[9px] bg-indigo-600 text-white py-0 px-1.5">
+                            <Badge className="text-[11px] bg-indigo-600 text-white py-0 px-1.5">
                               System Template v{cfg.version || 1}
                             </Badge>
                           )}
                         </div>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[11px] text-slate-500">
                           {cfg.reportType?.toUpperCase()} • {cfg.outputFormat?.toUpperCase()} • {cfg.scopeConfig?.scopeLabel || 'University-wide'}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Button size="sm" variant="outline" onClick={() => handleApplyConfig(cfg)} className="h-7 text-[11px] px-2.5">
+                        <Button size="sm" variant="outline" onClick={() => handleApplyConfig(cfg)} className="h-7 text-xs px-2.5">
                           Load
                         </Button>
                         {(!cfg.isSystemTemplate || isAdmin) && (
@@ -958,19 +958,19 @@ export function InstitutionalReportGeneratorDialog({
               </div>
 
               {reportHistory.length === 0 ? (
-                <p className="text-[11px] text-slate-500 italic">No reports have been exported yet in this session.</p>
+                <p className="text-xs text-slate-500 italic">No reports have been exported yet in this session.</p>
               ) : (
                 <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
                   {reportHistory.map(h => (
                     <div key={h.id} className="p-2.5 bg-white border border-slate-200 rounded-lg flex items-center justify-between gap-2">
                       <div>
                         <p className="font-semibold text-slate-900 text-xs">{h.reportName}</p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[11px] text-slate-500">
                           {h.outputFormat?.toUpperCase()} • {h.reportingPeriod || 'Annual'} • {new Date(h.createdAt).toLocaleDateString('en-IN')}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200">
+                        <Badge variant="outline" className="text-[11px] bg-emerald-50 text-emerald-700 border-emerald-200">
                           {h.status}
                         </Badge>
                       </div>
@@ -1001,12 +1001,12 @@ export function InstitutionalReportGeneratorDialog({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-900 text-xs">Summary Report</span>
-                    <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-800 border-amber-200">No Visual Charts</Badge>
+                    <Badge variant="outline" className="text-[11px] bg-amber-50 text-amber-800 border-amber-200">No Visual Charts</Badge>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     Executive overview, vital institutional KPIs, key achievements, summary tables, and high-priority observations.
                   </p>
-                  <div className="pt-2 text-[10px] text-amber-700 flex items-center gap-1 font-medium">
+                  <div className="pt-2 text-[11px] text-amber-700 flex items-center gap-1 font-medium">
                     <Info className="w-3 h-3 text-amber-600" />
                     <span>Strictly NO visual charts — KPI scorecards & concise tables only</span>
                   </div>
@@ -1023,12 +1023,12 @@ export function InstitutionalReportGeneratorDialog({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-900 text-xs">Analytical Report</span>
-                    <Badge className="text-[10px] bg-[#2855B9] text-white">Recommended</Badge>
+                    <Badge className="text-[11px] bg-[#2855B9] text-white">Recommended</Badge>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     KPI analysis, visual charts, multi-year progression, mandatory Quartile analytics, cross-department comparisons, and action plan.
                   </p>
-                  <div className="pt-2 text-[10px] text-emerald-700 flex items-center gap-1 font-medium">
+                  <div className="pt-2 text-[11px] text-emerald-700 flex items-center gap-1 font-medium">
                     <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                     <span>Complete charts & comparisons</span>
                   </div>
@@ -1045,12 +1045,12 @@ export function InstitutionalReportGeneratorDialog({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-900 text-xs">Detailed Report</span>
-                    <Badge variant="outline" className="text-[10px] bg-white border-slate-200">Audit Ready</Badge>
+                    <Badge variant="outline" className="text-[11px] bg-white border-slate-200">Audit Ready</Badge>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     Exhaustive documentation for NAAC/NIRF accreditation preparation, full section tables, faculty attribution, and methodology notes.
                   </p>
-                  <div className="pt-2 text-[10px] text-indigo-700 flex items-center gap-1 font-medium">
+                  <div className="pt-2 text-[11px] text-indigo-700 flex items-center gap-1 font-medium">
                     <FileText className="w-3 h-3 text-indigo-600" />
                     <span>Full tables & records breakdown</span>
                   </div>
@@ -1072,7 +1072,7 @@ export function InstitutionalReportGeneratorDialog({
                     </div>
                     <div>
                       <p className="font-bold text-slate-900 text-xs">Adobe PDF (.pdf)</p>
-                      <p className="text-[10px] text-slate-500">Official print-ready publication with CHRIST header, footer & page numbers</p>
+                      <p className="text-[11.5px] text-slate-500">Official print-ready publication with CHRIST header, footer & page numbers</p>
                     </div>
                   </div>
 
@@ -1087,7 +1087,7 @@ export function InstitutionalReportGeneratorDialog({
                     </div>
                     <div>
                       <p className="font-bold text-slate-900 text-xs">Microsoft Word (.docx)</p>
-                      <p className="text-[10px] text-slate-500">Editable native tables, styles, and table of contents for administrative reports</p>
+                      <p className="text-[11.5px] text-slate-500">Editable native tables, styles, and table of contents for administrative reports</p>
                     </div>
                   </div>
 
@@ -1102,7 +1102,7 @@ export function InstitutionalReportGeneratorDialog({
                     </div>
                     <div>
                       <p className="font-bold text-slate-900 text-xs">PowerPoint (.pptx)</p>
-                      <p className="text-[10px] text-slate-500">Native editable 16:9 widescreen presentation with CHRIST navy/gold theme</p>
+                      <p className="text-[11.5px] text-slate-500">Native editable 16:9 widescreen presentation with CHRIST navy/gold theme</p>
                     </div>
                   </div>
                 </div>

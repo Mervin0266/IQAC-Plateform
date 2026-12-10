@@ -296,7 +296,7 @@ export function InfrastructureFacilitiesPage({ onNavigate, isPublicView = false 
               <select
                 value={departmentFilter}
                 onChange={e => setDepartmentFilter(e.target.value)}
-                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2f4692]"
+                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
               >
                 <option value="All">All Departments</option>
                 {allDepartmentsList.map((d, i) => (
@@ -320,7 +320,7 @@ export function InfrastructureFacilitiesPage({ onNavigate, isPublicView = false 
               <button
                 onClick={() => setViewMode('cards')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'cards' ? 'bg-white text-[#2f4692] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  viewMode === 'cards' ? 'bg-white text-[#2855B9] shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -330,7 +330,7 @@ export function InfrastructureFacilitiesPage({ onNavigate, isPublicView = false 
               <button
                 onClick={() => setViewMode('table')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'table' ? 'bg-white text-[#2f4692] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  viewMode === 'table' ? 'bg-white text-[#2855B9] shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <TableIcon className="w-3.5 h-3.5" />
@@ -346,7 +346,7 @@ export function InfrastructureFacilitiesPage({ onNavigate, isPublicView = false 
                 <div key={deptIdx} className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden p-6">
                   <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#2f4692] flex items-center justify-center font-bold">
+                      <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#2855B9] flex items-center justify-center font-bold">
                         <Building2 className="w-5 h-5" />
                       </div>
                       <div>
@@ -382,7 +382,7 @@ export function InfrastructureFacilitiesPage({ onNavigate, isPublicView = false 
                                 <p className="font-bold text-slate-800">{eq.item}</p>
                                 <p className="text-[10px] text-slate-400">Qty: {eq.quantity} | Acquired: {eq.acquired}</p>
                               </div>
-                              <span className="text-xs font-mono font-bold text-[#2f4692]">{eq.value}</span>
+                              <span className="text-xs font-mono font-bold text-[#2855B9]">{eq.value}</span>
                             </div>
                           ))}
                         </div>
@@ -414,7 +414,7 @@ export function InfrastructureFacilitiesPage({ onNavigate, isPublicView = false 
                       lab.newEquipments.map((eq, idx) => (
                         <tr key={`${dept.department}-${lab.name}-${idx}`} className="hover:bg-blue-50/30 transition-colors">
                           <td className="py-3 px-4 font-semibold text-slate-900">{dept.department}</td>
-                          <td className="py-3 px-4 font-bold text-[#2f4692]">{lab.name}</td>
+                          <td className="py-3 px-4 font-bold text-[#2855B9]">{lab.name}</td>
                           <td className="py-3 px-4 font-medium">{eq.item}</td>
                           <td className="py-3 px-4 text-center font-mono font-bold">{eq.quantity}</td>
                           <td className="py-3 px-4 text-center font-mono text-slate-500">{eq.acquired}</td>

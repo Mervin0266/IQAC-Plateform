@@ -59,10 +59,10 @@ export function StatusBadge({
     )
   ) {
     styleConfig = {
-      bg: 'bg-[#EAF1FD]',
-      text: 'text-[#2855B9]',
-      border: 'border-[#C8DCFB]',
-      dot: 'bg-[#2855B9]',
+      bg: 'bg-[#EAF0FA]',
+      text: 'text-[#2957A4]',
+      border: 'border-[#C7D6EE]',
+      dot: 'bg-[#2957A4]',
     };
   } else if (
     ['pending', 'review', 'warning', 'submitted', 'in progress', 'under examination', 'examination', 'filed', 'sanctioned'].some((v) =>
@@ -90,8 +90,8 @@ export function StatusBadge({
 
   const sizeClasses =
     size === 'sm'
-      ? 'px-2 py-0.5 text-[11px] font-medium'
-      : 'px-2.5 py-1 text-xs font-medium';
+      ? 'px-2 py-0.5 text-xs font-medium'
+      : 'px-2.5 py-1 text-[13px] font-medium';
 
   return (
     <span

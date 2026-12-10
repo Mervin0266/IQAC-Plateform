@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
   Bar,
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -13,18 +11,17 @@ import {
 } from 'recharts';
 import {
   Scale,
-  TrendingUp,
   BarChart3,
   Award,
   Layers,
   ArrowUpDown,
-  Download,
-  Filter,
   Check,
-  RefreshCw
+  RotateCcw
 } from 'lucide-react';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { useOptionalDashboardWorkspace } from '../../contexts/DashboardWorkspaceContext';
 
 interface ComparisonStudioViewProps {
   departments: Array<{ id: string; name: string; shortName?: string }>;
@@ -33,33 +30,65 @@ interface ComparisonStudioViewProps {
 }
 
 const COLORS = {
-  primary: '#2855B9',
-  teal: '#0F766E',
-  violet: '#7C3AED',
-  amber: '#D97706',
-  green: '#23966B',
-  orange: '#E58A24'
+  primary: '#2957A4',
+  teal: '#047857',
+  purple: '#6D28D9',
+  gold: '#D2AE6D'
 };
 
 export function ComparisonStudioView({
-  departments,
+  departments: _departments,
   academicYears,
   tooltipComponent: TooltipComponent
 }: ComparisonStudioViewProps) {
-  const [mode, setMode] = useState<
+  const workspace = useOptionalDashboardWorkspace();
+  const [fallbackMode, setFallbackMode] = useState<
     'single_metric' | 'multi_metric' | 'multi_year' | 'target_vs_actual' | 'ranking' | 'normalized'
   >('single_metric');
 
-  const [selectedMetric, setSelectedMetric] = useState<string>('research_publications');
-  const [selectedDepartments, setSelectedDepartments] = useState<string[]>([
+  const [fallbackSelectedMetric, setFallbackSelectedMetric] = useState<string>('research_publications');
+  const [fallbackSelectedDepartments, setFallbackSelectedDepartments] = useState<string[]>([
     'AI and Data Science Engineering',
     'Computer Science and Engineering',
     'Electronics and Communication Engg',
     'Mechanical and Automobile Engg'
   ]);
-  const [normalizeBy, setNormalizeBy] = useState<string>('faculty');
+  const [fallbackNormalizeBy, setFallbackNormalizeBy] = useState<string>('faculty');
 
-  // Baseline comparison dataset
+  const mode = workspace ? workspace.tabLocalFilters.comparison.mode : fallbackMode;
+  const setMode = (m: typeof fallbackMode) => {
+    if (workspace) workspace.updateComparisonLocal({ mode: m });
+    else setFallbackMode(m);
+  };
+
+  const selectedMetric = workspace ? workspace.tabLocalFilters.comparison.selectedMetric : fallbackSelectedMetric;
+  const setSelectedMetric = (m: string) => {
+    if (workspace) workspace.updateComparisonLocal({ selectedMetric: m });
+    else setFallbackSelectedMetric(m);
+  };
+
+  const selectedDepartments = workspace
+    ? workspace.tabLocalFilters.comparison.selectedDepartments
+    : fallbackSelectedDepartments;
+  const setSelectedDepartments = (updater: string[] | ((prev: string[]) => string[])) => {
+    if (workspace) {
+      const next =
+        typeof updater === 'function'
+          ? updater(workspace.tabLocalFilters.comparison.selectedDepartments)
+          : updater;
+      workspace.updateComparisonLocal({ selectedDepartments: next });
+    } else {
+      setFallbackSelectedDepartments(updater);
+    }
+  };
+
+  const normalizeBy = workspace ? workspace.tabLocalFilters.comparison.normalizeBy : fallbackNormalizeBy;
+  const setNormalizeBy = (n: string) => {
+    if (workspace) workspace.updateComparisonLocal({ normalizeBy: n });
+    else setFallbackNormalizeBy(n);
+  };
+
+  // Institutional baseline comparison dataset (Static Reference Benchmark Baseline)
   const baseDeptData = [
     { name: 'ADSE', fullName: 'AI and Data Science Engineering', pubs: 142, citations: 920, faculty: 48, students: 1162, placed: 290, grantsCr: 0.85 },
     { name: 'CSE', fullName: 'Computer Science and Engineering', pubs: 168, citations: 1140, faculty: 41, students: 1160, placed: 310, grantsCr: 0.62 },
@@ -70,13 +99,12 @@ export function ComparisonStudioView({
   ];
 
   const handleToggleDept = (name: string) => {
-    setSelectedDepartments(prev => {
+    setSelectedDepartments((prev) => {
       if (prev.includes(name)) {
         if (prev.length === 1) return prev;
-        return prev.filter(d => d !== name);
-      } else {
-        return [...prev, name];
+        return prev.filter((d) => d !== name);
       }
+      return [...prev, name];
     });
   };
 
@@ -84,34 +112,38 @@ export function ComparisonStudioView({
     if (selectedDepartments.length === baseDeptData.length) {
       setSelectedDepartments(['AI and Data Science Engineering', 'Computer Science and Engineering']);
     } else {
-      setSelectedDepartments(baseDeptData.map(d => d.fullName));
+      setSelectedDepartments(baseDeptData.map((d) => d.fullName));
     }
   };
 
   // Filtered dataset for rendering
-  const activeRecords = baseDeptData.filter(d =>
-    selectedDepartments.includes(d.fullName) || selectedDepartments.includes(d.name)
+  const activeRecords = baseDeptData.filter(
+    (d) => selectedDepartments.includes(d.fullName) || selectedDepartments.includes(d.name)
   );
 
   // Normalized records
-  const normalizedRecords = activeRecords.map(d => {
-    const fac = d.faculty || 1;
-    const pubsPerFac = Number((d.pubs / fac).toFixed(2));
-    const sfr = Number((d.students / fac).toFixed(1));
-    const grantsPerFacLakhs = Number(((d.grantsCr * 100) / fac).toFixed(2));
-    return {
-      ...d,
-      pubsPerFac,
-      sfr,
-      grantsPerFacLakhs
-    };
-  }).sort((a, b) => b.pubsPerFac - a.pubsPerFac);
+  const normalizedRecords = activeRecords
+    .map((d) => {
+      const fac = d.faculty || 1;
+      const pubsPerFac = Number((d.pubs / fac).toFixed(2));
+      const sfr = Number((d.students / fac).toFixed(1));
+      const grantsPerFacLakhs = Number(((d.grantsCr * 100) / fac).toFixed(2));
+      return {
+        ...d,
+        pubsPerFac,
+        sfr,
+        grantsPerFacLakhs
+      };
+    })
+    .sort((a, b) => b.pubsPerFac - a.pubsPerFac);
 
   // Ranked records
-  const rankedRecords = [...baseDeptData].sort((a, b) => b.pubs - a.pubs).map((r, idx) => ({
-    ...r,
-    rank: idx + 1
-  }));
+  const rankedRecords = [...baseDeptData]
+    .sort((a, b) => b.pubs - a.pubs)
+    .map((r, idx) => ({
+      ...r,
+      rank: idx + 1
+    }));
 
   // Target vs Actual records
   const targetVsActualData = [
@@ -124,55 +156,74 @@ export function ComparisonStudioView({
     { criterion: 'Criterion 7: Institutional Values', score: 3.92, target: 3.95 }
   ];
 
+  const isAllSelected = selectedDepartments.length === baseDeptData.length;
+
   return (
     <div className="space-y-6">
       {/* Comparison Studio Header & Mode Switcher */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center space-x-2">
-            <Scale className="w-4 h-4 text-blue-600" />
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-              Advanced Comparison Studio
-            </h3>
-            <Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">
-              Cross-Entity & Benchmark Intelligence
-            </Badge>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF3FB] flex items-center justify-center shrink-0">
+              <Scale className="w-4 h-4 text-[#2957A4]" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-semibold text-[#201E1E]">
+                  Advanced Comparison Studio
+                </h3>
+                <Badge
+                  variant="outline"
+                  className="text-[11px] font-medium bg-[#FFF4D8] text-[#5C4518] border-[#D2AE6D]/70"
+                >
+                  Static Reference Baseline
+                </Badge>
+              </div>
+              <p className="text-xs text-[#475569]">
+                Cross-entity benchmarking and institutional attainment reference profiles
+                {academicYears && academicYears.length > 0 ? ` • Session Context: ${academicYears.join(', ')}` : ''}
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <button
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleSelectAllDepts}
-              className="text-xs text-blue-600 hover:text-blue-800 font-medium px-2 py-1 rounded hover:bg-blue-50"
+              className="h-8 text-xs font-medium text-[#2957A4] border-[#2957A4]/30 hover:bg-[#EEF3FB] hover:text-[#1E407A]"
             >
-              {selectedDepartments.length === baseDeptData.length ? 'Reset 2 Entities' : 'Select All Departments'}
-            </button>
+              <RotateCcw className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+              {isAllSelected ? 'Reset 2 Entities' : 'Select All Departments'}
+            </Button>
           </div>
         </div>
 
         {/* Mode Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
-          {[
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E2E8F0]">
+          {([
             { id: 'single_metric', label: '1. Single-Metric Comparison', icon: BarChart3 },
             { id: 'multi_metric', label: '2. Multi-Metric Matrix', icon: Layers },
             { id: 'normalized', label: '3. Normalized (per Faculty / SFR)', icon: Scale },
             { id: 'ranking', label: '4. Institutional Rankings', icon: ArrowUpDown },
             { id: 'target_vs_actual', label: '5. Target vs Actual Attainment', icon: Award }
-          ].map(m => {
+          ] as const).map((m) => {
             const Icon = m.icon;
             const isActive = mode === m.id;
             return (
               <button
                 key={m.id}
                 type="button"
-                onClick={() => setMode(m.id as any)}
+                aria-pressed={isActive}
+                onClick={() => setMode(m.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors ${
                   isActive
-                    ? 'bg-blue-600 text-white font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium'
+                    ? 'bg-[#2957A4] text-white font-semibold shadow-xs'
+                    : 'bg-white border border-[#E2E8F0] text-[#475569] hover:text-[#201E1E] hover:bg-[#F8FAFC] font-medium'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#475569]'}`} aria-hidden="true" />
                 <span>{m.label}</span>
               </button>
             );
@@ -182,28 +233,34 @@ export function ComparisonStudioView({
 
       {/* Entity Selection Filter Chips */}
       {mode !== 'target_vs_actual' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold text-slate-700">
-              Compare Departments ({selectedDepartments.length} Selected):
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span className="text-xs font-semibold text-[#201E1E]">
+              Compare Departments ({selectedDepartments.length} Selected)
             </span>
-            <span className="text-[10px] text-slate-400">Click to toggle entity inclusion</span>
+            <span className="text-[11px] text-[#475569]">
+              Click to toggle entity inclusion (minimum 1 unit active)
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {baseDeptData.map(d => {
+          <div className="flex flex-wrap items-center gap-2">
+            {baseDeptData.map((d) => {
               const isSelected = selectedDepartments.includes(d.fullName) || selectedDepartments.includes(d.name);
+              const isLockedLast = isSelected && selectedDepartments.length === 1;
               return (
                 <button
                   key={d.name}
                   type="button"
+                  aria-pressed={isSelected}
+                  aria-disabled={isLockedLast}
+                  title={isLockedLast ? 'At least one department must remain selected' : `Toggle ${d.fullName}`}
                   onClick={() => handleToggleDept(d.fullName)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                     isSelected
-                      ? 'bg-blue-50 border-blue-300 text-blue-700 font-semibold'
-                      : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
+                      ? 'bg-[#EEF3FB] border-[#2957A4]/40 text-[#2957A4] font-semibold'
+                      : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:bg-white hover:text-[#201E1E]'
                   }`}
                 >
-                  {isSelected && <Check className="w-3 h-3 text-blue-600" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-[#2957A4]" aria-hidden="true" />}
                   <span>{d.name}</span>
                 </button>
               );
@@ -214,19 +271,22 @@ export function ComparisonStudioView({
 
       {/* ── MODE 1: SINGLE METRIC COMPARISON ────────────────── */}
       {mode === 'single_metric' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <figure
+          aria-label="Cross-department single metric comparison bar chart"
+          className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
             <div>
-              <h4 className="text-xs font-bold text-slate-800">
+              <h4 className="text-sm font-semibold text-[#201E1E]">
                 Cross-Department Single Metric Comparison
               </h4>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-[#475569]">
                 Direct comparative bar distribution across active selected academic units
               </p>
             </div>
-            <div className="w-56">
+            <div className="w-full sm:w-64">
               <Select value={selectedMetric} onValueChange={setSelectedMetric}>
-                <SelectTrigger className="h-8 text-xs bg-slate-50 border border-slate-200">
+                <SelectTrigger aria-label="Select comparison metric" className="h-9 text-xs bg-white border border-[#E2E8F0] text-[#201E1E]">
                   <SelectValue placeholder="Select Metric" />
                 </SelectTrigger>
                 <SelectContent>
@@ -240,12 +300,12 @@ export function ComparisonStudioView({
             </div>
           </div>
 
-          <div className="h-72">
+          <div className="h-72 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={activeRecords} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+              <BarChart data={activeRecords} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                <YAxis width={54} tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
                 <Tooltip content={<TooltipComponent />} />
                 <Bar
                   dataKey={
@@ -261,59 +321,124 @@ export function ComparisonStudioView({
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </figure>
       )}
 
       {/* ── MODE 2: MULTI-METRIC MATRIX ─────────────────────── */}
       {mode === 'multi_metric' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-              <h4 className="text-xs font-bold text-slate-800">
-                Multi-Metric Correlation Matrix
-              </h4>
-              <p className="text-[11px] text-slate-500">
-                Comparative evaluation across Publications, Citations, Faculty Strength, and Placements
-              </p>
+        <div className="space-y-6">
+          <figure
+            aria-label="Multi-metric correlation bar chart"
+            className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+              <div>
+                <h4 className="text-sm font-semibold text-[#201E1E]">
+                  Multi-Metric Correlation Matrix
+                </h4>
+                <p className="text-xs text-[#475569]">
+                  Comparative evaluation across Publications, Citations, Faculty Strength, and Placements
+                </p>
+              </div>
+              <Badge
+                variant="outline"
+                className="text-xs bg-[#EEF3FB] text-[#2957A4] border-[#2957A4]/25"
+              >
+                Dual-Scaled
+              </Badge>
             </div>
-            <Badge variant="outline" className="text-[10px] bg-slate-50">
-              Dual-Scaled
-            </Badge>
-          </div>
 
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={activeRecords} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <Tooltip content={<TooltipComponent />} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
-                <Bar yAxisId="left" dataKey="pubs" name="Publications" fill={COLORS.primary} radius={[4, 4, 0, 0]} />
-                <Bar yAxisId="left" dataKey="faculty" name="Faculty" fill={COLORS.teal} radius={[4, 4, 0, 0]} />
-                <Bar yAxisId="right" dataKey="citations" name="Citations (Right)" fill={COLORS.violet} radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div className="h-72 w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={activeRecords} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <YAxis yAxisId="left" width={48} tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <YAxis yAxisId="right" width={54} orientation="right" tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <Tooltip content={<TooltipComponent />} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                  <Bar yAxisId="left" dataKey="pubs" name="Publications" fill={COLORS.primary} radius={[4, 4, 0, 0]} />
+                  <Bar yAxisId="left" dataKey="faculty" name="Faculty" fill={COLORS.teal} radius={[4, 4, 0, 0]} />
+                  <Bar yAxisId="right" dataKey="citations" name="Citations (Right)" fill={COLORS.purple} radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </figure>
+
+          {/* Contained Multi-Metric Matrix Table */}
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-semibold text-[#201E1E]">
+                  Department Comparison Matrix ({activeRecords.length} Active Units)
+                </h4>
+                <p className="text-xs text-[#475569]">
+                  Side-by-side multi-indicator breakdown for selected academic units
+                </p>
+              </div>
+              <Badge
+                variant="outline"
+                className="text-xs bg-[#FFF4D8] text-[#5C4518] border-[#D2AE6D]/70"
+              >
+                Static Reference Baseline
+              </Badge>
+            </div>
+
+            <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+              <table className="w-full text-xs text-left min-w-[680px]">
+                <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#475569] uppercase border-b border-[#E2E8F0]">
+                  <tr>
+                    <th scope="col" className="py-2.5 px-3">Department</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Publications</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Citations</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Faculty</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Students</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Placements</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Grants (₹ Cr)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]/80 text-[#201E1E]">
+                  {activeRecords.map((row) => (
+                    <tr key={row.name} className="hover:bg-[#F8FAFC] transition-colors">
+                      <td className="py-2.5 px-3 font-semibold text-[#201E1E]">
+                        <span>{row.fullName}</span>
+                        <span className="ml-1.5 text-xs font-medium text-[#475569]">({row.name})</span>
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-bold text-[#2957A4] tabular-nums">{row.pubs}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">{row.citations.toLocaleString('en-IN')}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">{row.faculty}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">{row.students.toLocaleString('en-IN')}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">{row.placed}</td>
+                      <td className="py-2.5 px-3 text-right font-semibold text-[#067647] tabular-nums">
+                        {row.grantsCr.toFixed(2)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
 
       {/* ── MODE 3: NORMALIZED COMPARISON ───────────────────── */}
       {mode === 'normalized' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <figure
+          aria-label="Normalized department performance bar chart"
+          className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
             <div>
-              <h4 className="text-xs font-bold text-slate-800">
+              <h4 className="text-sm font-semibold text-[#201E1E]">
                 Normalized Performance (Controlled for Faculty / Size)
               </h4>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-[#475569]">
                 Fair institutional assessment adjusting for department size variance
               </p>
             </div>
-            <div className="w-56">
+            <div className="w-full sm:w-64">
               <Select value={normalizeBy} onValueChange={setNormalizeBy}>
-                <SelectTrigger className="h-8 text-xs bg-slate-50 border border-slate-200">
+                <SelectTrigger aria-label="Select normalization basis" className="h-9 text-xs bg-white border border-[#E2E8F0] text-[#201E1E]">
                   <SelectValue placeholder="Normalize Metric" />
                 </SelectTrigger>
                 <SelectContent>
@@ -325,12 +450,12 @@ export function ComparisonStudioView({
             </div>
           </div>
 
-          <div className="h-72">
+          <div className="h-72 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={normalizedRecords} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+              <BarChart data={normalizedRecords} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                <YAxis width={48} tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
                 <Tooltip content={<TooltipComponent />} />
                 <Bar
                   dataKey={
@@ -347,55 +472,68 @@ export function ComparisonStudioView({
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </figure>
       )}
 
       {/* ── MODE 4: RANKING TABLE ───────────────────────────── */}
       {mode === 'ranking' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h4 className="text-xs font-bold text-slate-800">
-              Department Performance Standings & Hierarchy
-            </h4>
-            <Badge variant="outline" className="text-[10px] bg-slate-50">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+            <div>
+              <h4 className="text-sm font-semibold text-[#201E1E]">
+                Department Performance Standings &amp; Hierarchy
+              </h4>
+              <p className="text-xs text-[#475569]">
+                Institutional rank order derived from reference publication output
+              </p>
+            </div>
+            <Badge
+              variant="outline"
+              className="text-xs bg-[#EEF3FB] text-[#2957A4] border-[#2957A4]/25"
+            >
               Sorted by Publications
             </Badge>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+          <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+            <table className="w-full text-xs text-left min-w-[640px]">
+              <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#475569] uppercase border-b border-[#E2E8F0]">
                 <tr>
-                  <th className="py-2.5 px-3">Rank</th>
-                  <th className="py-2.5 px-3">Department</th>
-                  <th className="py-2.5 px-3 text-right">Publications</th>
-                  <th className="py-2.5 px-3 text-right">Citations</th>
-                  <th className="py-2.5 px-3 text-right">Faculty</th>
-                  <th className="py-2.5 px-3 text-right">Pubs / Faculty</th>
-                  <th className="py-2.5 px-3 text-right">Placements</th>
+                  <th scope="col" className="py-2.5 px-3">Rank</th>
+                  <th scope="col" className="py-2.5 px-3">Department</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Publications</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Citations</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Faculty</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Pubs / Faculty</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Placements</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {rankedRecords.map(row => (
-                  <tr key={row.name} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-2 px-3">
-                      <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${
-                        row.rank === 1 ? 'bg-amber-100 text-amber-800' :
-                        row.rank === 2 ? 'bg-slate-200 text-slate-700' :
-                        row.rank === 3 ? 'bg-amber-50 text-amber-700' :
-                        'bg-slate-100 text-slate-500'
-                      }`}>
+              <tbody className="divide-y divide-[#E2E8F0]/80 text-[#201E1E]">
+                {rankedRecords.map((row) => (
+                  <tr key={row.name} className="hover:bg-[#F8FAFC] transition-colors">
+                    <td className="py-2.5 px-3">
+                      <span
+                        className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold tabular-nums ${
+                          row.rank === 1
+                            ? 'bg-[#FFF4D8] text-[#5C4518] border border-[#D2AE6D]/70'
+                            : row.rank === 2
+                            ? 'bg-[#EEF3FB] text-[#2957A4] border border-[#2957A4]/25'
+                            : row.rank === 3
+                            ? 'bg-[#ECFDF3] text-[#067647] border border-[#067647]/25'
+                            : 'bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]'
+                        }`}
+                      >
                         #{row.rank}
                       </span>
                     </td>
-                    <td className="py-2 px-3 font-semibold text-slate-900">{row.fullName}</td>
-                    <td className="py-2 px-3 text-right font-bold text-blue-700">{row.pubs}</td>
-                    <td className="py-2 px-3 text-right font-medium">{row.citations.toLocaleString('en-IN')}</td>
-                    <td className="py-2 px-3 text-right">{row.faculty}</td>
-                    <td className="py-2 px-3 text-right font-semibold text-emerald-700">
+                    <td className="py-2.5 px-3 font-semibold text-[#201E1E]">{row.fullName}</td>
+                    <td className="py-2.5 px-3 text-right font-bold text-[#2957A4] tabular-nums">{row.pubs}</td>
+                    <td className="py-2.5 px-3 text-right font-medium tabular-nums">{row.citations.toLocaleString('en-IN')}</td>
+                    <td className="py-2.5 px-3 text-right tabular-nums">{row.faculty}</td>
+                    <td className="py-2.5 px-3 text-right font-semibold text-[#067647] tabular-nums">
                       {(row.pubs / (row.faculty || 1)).toFixed(2)}
                     </td>
-                    <td className="py-2 px-3 text-right font-medium">{row.placed}</td>
+                    <td className="py-2.5 px-3 text-right font-medium tabular-nums">{row.placed}</td>
                   </tr>
                 ))}
               </tbody>
@@ -406,35 +544,53 @@ export function ComparisonStudioView({
 
       {/* ── MODE 5: TARGET VS ACTUAL ────────────────────────── */}
       {mode === 'target_vs_actual' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <figure
+          aria-label="NAAC accreditation target vs actual attainment bar chart"
+          className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
             <div>
-              <h4 className="text-xs font-bold text-slate-800">
+              <h4 className="text-sm font-semibold text-[#201E1E]">
                 NAAC Accreditation Target vs Actual Attainment
               </h4>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-[#475569]">
                 Assessed CGPA score standing across Cycle 4 SSR criteria (Scale 3.0 to 4.0)
               </p>
             </div>
-            <Badge className="bg-violet-50 text-violet-700 border-violet-200">
+            <Badge
+              variant="outline"
+              className="text-xs bg-[#FFF4D8] text-[#5C4518] border-[#D2AE6D]/70"
+            >
               Grade A++ Benchmark
             </Badge>
           </div>
 
-          <div className="h-72">
+          <div className="h-72 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={targetVsActualData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="criterion" tick={{ fontSize: 10, fill: '#64748B' }} tickFormatter={(val: string) => val.split(':')[0]} />
-                <YAxis domain={[3.0, 4.0]} tick={{ fontSize: 10, fill: '#64748B' }} />
+              <BarChart data={targetVsActualData} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis
+                  dataKey="criterion"
+                  tick={{ fontSize: 12, fill: '#475569' }}
+                  tickFormatter={(val: string) => val.split(':')[0]}
+                  tickLine={false}
+                  stroke="#CBD5E1"
+                />
+                <YAxis
+                  domain={[3.0, 4.0]}
+                  width={42}
+                  tick={{ fontSize: 12, fill: '#475569' }}
+                  tickLine={false}
+                  stroke="#CBD5E1"
+                />
                 <Tooltip content={<TooltipComponent isNaac={true} />} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                 <Bar dataKey="score" name="Assessed Standing (out of 4.0)" fill={COLORS.primary} radius={[4, 4, 0, 0]} />
-                <Bar dataKey="target" name="Institutional Target" fill={COLORS.teal} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="target" name="Institutional Target" fill={COLORS.gold} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </figure>
       )}
     </div>
   );

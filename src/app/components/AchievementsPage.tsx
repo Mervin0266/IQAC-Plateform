@@ -278,7 +278,7 @@ export function AchievementsPage({ onNavigate, currentPage = 'achievements', isP
     return (
       <div className="min-h-screen bg-slate-50">
         {/* Hero Banner */}
-        <div className="bg-[#0B132B] text-white py-10 border-b border-slate-800 shadow-xs">
+        <div className="bg-[#1C355B] text-white py-10 border-b border-slate-800 shadow-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
             {/* Breadcrumbs */}
             <nav className="flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
@@ -380,11 +380,11 @@ export function AchievementsPage({ onNavigate, currentPage = 'achievements', isP
               {displayAwards.map((achievement: any, index: number) => (
                 <Card
                   key={achievement.id || index}
-                  className="bg-white border border-slate-200 border-l-4 border-l-[#2F4692] hover:shadow-md transition-all rounded-xl shadow-xs flex flex-col justify-between"
+                  className="bg-white border border-slate-200 border-l-4 border-l-[#2855B9] hover:shadow-md transition-all rounded-xl shadow-xs flex flex-col justify-between"
                 >
                   <CardHeader className="p-5">
                     <div className="flex items-start space-x-3 mb-2">
-                      <div className="p-2 bg-blue-50 text-[#2F4692] rounded-lg flex-shrink-0">
+                      <div className="p-2 bg-blue-50 text-[#2855B9] rounded-lg flex-shrink-0">
                         <Award className="w-4 h-4" />
                       </div>
                       <CardTitle className="text-base font-bold text-slate-900 leading-snug">{achievement.title}</CardTitle>
@@ -449,7 +449,7 @@ export function AchievementsPage({ onNavigate, currentPage = 'achievements', isP
 
                 <Button
                   onClick={() => setIsBulkOpen(true)}
-                  className="bg-[#2F4692] hover:bg-[#243A7A] text-white text-xs font-medium px-3.5 shadow-xs flex items-center space-x-1.5"
+                  className="bg-[#2855B9] hover:bg-[#204494] text-white text-xs font-medium px-3.5 shadow-xs flex items-center space-x-1.5"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Bulk Upload</span>

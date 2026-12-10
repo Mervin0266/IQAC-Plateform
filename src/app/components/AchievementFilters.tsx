@@ -145,7 +145,7 @@ export function AchievementFilters({
         <div>
           <Button
             onClick={handleApplyFilters}
-            className="w-full bg-[#2F4692] hover:bg-[#243A7A] text-white font-semibold text-xs tracking-wide shadow-xs"
+            className="w-full bg-[#2855B9] hover:bg-[#204494] text-white font-semibold text-xs tracking-wide shadow-xs"
           >
             APPLY FILTERS
           </Button>

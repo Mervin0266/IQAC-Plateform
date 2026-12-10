@@ -42,7 +42,7 @@ export function VirtualizedTableBody<T>({
   renderRow,
   renderEmpty,
   keyExtractor,
-  className = 'divide-y divide-[#E2E8F0] text-xs sm:text-[13px] text-slate-700',
+  className = 'divide-y divide-[#E2E8F0] text-xs sm:text-[14px] text-[#201E1E]',
 }: VirtualizedTableBodyProps<T>) {
   const {
     isVirtual,

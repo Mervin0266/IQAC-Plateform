@@ -65,7 +65,7 @@ export function ResearchInnovationTooltip({
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {payload.map((entry: any, idx: number) => {
-          const seriesColor = entry?.payload?.fill || entry?.color || entry?.fill || '#2F4692';
+          const seriesColor = entry?.payload?.fill || entry?.color || entry?.fill || '#2855B9';
           let displayVal: React.ReactNode = entry?.value;
           let displayName: React.ReactNode = entry?.name ?? entry?.dataKey;
 

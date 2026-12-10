@@ -30,21 +30,21 @@ export function SectionCard({
           className={`px-5 py-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${headerClassName}`}
         >
           <div className="space-y-0.5 min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900 tracking-tight">{title}</h3>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm font-semibold text-[#201E1E] tracking-tight">{title}</h3>
               {badge}
             </div>
-            {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-[#475569]">{subtitle}</p>}
           </div>
 
-          {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+          {actions && <div className="flex items-center gap-2 flex-wrap shrink-0">{actions}</div>}
         </div>
       )}
 
-      <div className={`p-5 ${bodyClassName}`}>{children}</div>
+      <div className={`p-5 text-[#201E1E] ${bodyClassName}`}>{children}</div>
 
       {footer && (
-        <div className="px-5 py-3 border-t border-[#E2E8F0] bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+        <div className="px-5 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between text-xs text-[#475569]">
           {footer}
         </div>
       )}

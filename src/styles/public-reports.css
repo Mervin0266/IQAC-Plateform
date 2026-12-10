@@ -152,7 +152,7 @@
 .iq-edition > :not(.edition-head) { margin-inline:clamp(1rem,3vw,2.2rem) }
 .edition-head { background:linear-gradient(115deg,#11233c,var(--accent)); color:#fff6de; display:flex; align-items:center; gap:1.25rem; padding:clamp(1.4rem,4vw,3rem) }
 .edition-head h2 { font:normal clamp(1.7rem,4vw,2.8rem)/1.12 "IQ Display",Georgia,serif }
-.edition-head small,.edition-records small { font-size:.78rem; letter-spacing:.04em }
+.edition-head small,.edition-records small { font-size:.82rem; letter-spacing:.04em }
 .edition-figures { display:flex; flex-wrap:wrap; gap:1rem 2rem; padding-block:1.4rem .7rem }
 .edition-figures div { display:grid; align-content:start; gap:.25rem }
 .edition-figures strong { font:normal clamp(1.5rem,3vw,2.1rem)/1.1 "IQ Display",Georgia,serif; font-variant-numeric:tabular-nums }

@@ -275,7 +275,7 @@ export function InternationalInteractionsPage({ onNavigate, isPublicView = false
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                   activeTab === tab.id
-                    ? 'bg-[#2f4692] text-white shadow-sm'
+                    ? 'bg-[#2855B9] text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -310,7 +310,7 @@ export function InternationalInteractionsPage({ onNavigate, isPublicView = false
               <select
                 value={countryFilter}
                 onChange={e => setCountryFilter(e.target.value)}
-                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2f4692]"
+                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
               >
                 <option value="All">All Countries</option>
                 {countriesList.map((c, i) => (

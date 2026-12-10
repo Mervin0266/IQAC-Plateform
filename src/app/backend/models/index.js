@@ -68,6 +68,14 @@ const CustomDashboard = require('./CustomDashboard');
 const CustomMetric = require('./CustomMetric');
 const AnalyticsPreset = require('./AnalyticsPreset');
 
+// ── NIRF Report Generation Engine Models ──────────────────────────
+const NirfCycleConfig = require('./NirfCycleConfig');
+const NirfProgramIntake = require('./NirfProgramIntake');
+const NirfReportSnapshot = require('./NirfReportSnapshot');
+const NirfReportOverride = require('./NirfReportOverride');
+const NirfReportArtifact = require('./NirfReportArtifact');
+const NirfReportAuditLog = require('./NirfReportAuditLog');
+
 // ══════════════════════════════════════════════════════════════════
 // Associations
 // ══════════════════════════════════════════════════════════════════
@@ -323,6 +331,18 @@ JournalMetricAuditLog.belongsTo(JournalMaster, { foreignKey: 'journalId', as: 'j
 JournalMetricAuditLog.belongsTo(Publication, { foreignKey: 'publicationId', as: 'publication' });
 JournalMetricAuditLog.belongsTo(User, { foreignKey: 'updatedBy', as: 'actor' });
 
+// NIRF Report Generation Engine Associations
+NirfReportSnapshot.hasMany(NirfReportOverride, { foreignKey: 'snapshotId', as: 'overrides', onDelete: 'CASCADE' });
+NirfReportOverride.belongsTo(NirfReportSnapshot, { foreignKey: 'snapshotId', as: 'snapshot' });
+NirfReportSnapshot.hasMany(NirfReportArtifact, { foreignKey: 'snapshotId', as: 'artifacts', onDelete: 'CASCADE' });
+NirfReportArtifact.belongsTo(NirfReportSnapshot, { foreignKey: 'snapshotId', as: 'snapshot' });
+NirfReportSnapshot.hasMany(NirfReportAuditLog, { foreignKey: 'snapshotId', as: 'auditLogs', onDelete: 'CASCADE' });
+NirfReportAuditLog.belongsTo(NirfReportSnapshot, { foreignKey: 'snapshotId', as: 'snapshot' });
+NirfReportSnapshot.belongsTo(NirfReportSnapshot, { foreignKey: 'parentSnapshotId', as: 'parentSnapshot' });
+NirfReportSnapshot.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+NirfReportOverride.belongsTo(User, { foreignKey: 'editedBy', as: 'editor' });
+NirfReportArtifact.belongsTo(User, { foreignKey: 'generatedBy', as: 'generator' });
+
 module.exports = {
   User,
   Achievement,
@@ -402,6 +422,13 @@ module.exports = {
   CurrencyRateOverride,
   CustomDashboard,
   CustomMetric,
-  AnalyticsPreset
+  AnalyticsPreset,
+  // NIRF Report Engine models
+  NirfCycleConfig,
+  NirfProgramIntake,
+  NirfReportSnapshot,
+  NirfReportOverride,
+  NirfReportArtifact,
+  NirfReportAuditLog
 };
 

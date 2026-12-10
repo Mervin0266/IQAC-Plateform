@@ -110,12 +110,19 @@ function KpiCardWithPopover({
   const [open, setOpen] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
   const handleMouseEnter = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setOpen(true);
   };
 
   const handleMouseLeave = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setOpen(false);
     }, 180);
@@ -128,7 +135,19 @@ function KpiCardWithPopover({
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
           onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+              setOpen(false);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setOpen((prev) => !prev);
+            } else if (e.key === 'Escape') {
+              setOpen(false);
+            }
+          }}
           tabIndex={0}
           role="button"
           aria-label={`${title}: ${value}. Click or hover to inspect details.`}
@@ -147,6 +166,8 @@ function KpiCardWithPopover({
         side="bottom"
         align="start"
         sideOffset={6}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onCloseAutoFocus={(e) => e.preventDefault()}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         className="w-80 sm:w-96 p-4 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-xl z-50 text-xs space-y-3"
@@ -1761,7 +1782,7 @@ export function PlacementsInternshipsPage({
                 ref={placementTableContainerRef}
                 className={`overflow-x-auto ${isPlacementTableVirtual ? 'max-h-[620px] overflow-y-auto' : ''}`}
               >
-                <table className="w-full text-left border-collapse text-xs sm:text-[13px] text-slate-700">
+                <table className="w-full text-left border-collapse text-xs sm:text-[14px] text-slate-700">
                   <thead className={isPlacementTableVirtual ? 'sticky top-0 z-10 bg-slate-50 shadow-[0_1px_0_#E2E8F0]' : ''}>
                     <tr className="bg-slate-50 border-b border-[#E2E8F0] text-xs font-semibold text-slate-700 tracking-normal">
                       <th className="py-3 px-4">Student Details</th>
@@ -1785,21 +1806,17 @@ export function PlacementsInternshipsPage({
                       </tr>
                     )}
                     {renderedPlacementItems.map(({ item }) => (
+                      
                       <tr key={item.id} className="hover:bg-[#F1F5F9] transition-colors group">
-                        {/* Student Details */}
-                        <td className="py-3 px-4">
-                          <div className="font-semibold text-slate-900 group-hover:text-[#2855B9] transition-colors flex items-center gap-1.5">
-                            <span>{item.studentName}</span>
-                            {(item.offerLetterUrl || item.offerLetterFileName) && (
-                              <span title="Offer Letter Attached">
-                                <Paperclip className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                            Reg: {item.studentId}
-                          </div>
-                        </td>
+                          {/* Student Details */}
+                          <td className="py-3 px-4">
+                            <div className="font-semibold text-slate-900 group-hover:text-[#2855B9] transition-colors flex items-center gap-1.5">
+                              <span>{item.studentName}</span>
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                              Reg: {item.studentId}
+                            </div>
+                          </td>
 
                         {/* Column 2: Academic Year when in dedicated mode, or Type Badge when in all mode */}
                         {mode === 'placement' || mode === 'internship' ? (

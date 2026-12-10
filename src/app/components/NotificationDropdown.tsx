@@ -6,7 +6,7 @@
  * and a configurable poll interval (default 30s).
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useId, useRef } from 'react';
 import { Bell } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -26,6 +26,9 @@ export function NotificationDropdown() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverId = useId();
 
   const fetchNotifications = useCallback(async () => {
     if (!user?.token) return;
@@ -65,6 +68,41 @@ export function NotificationDropdown() {
     };
   }, [fetchNotifications]);
 
+  const closeNotifications = useCallback((restoreFocus = false) => {
+    setShowNotifications(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => {
+        triggerRef.current?.focus();
+      });
+    }
+  }, []);
+
+  // Close popover on click outside or Escape without touching notification polling
+  useEffect(() => {
+    if (!showNotifications) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        closeNotifications(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeNotifications(true);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, [showNotifications, closeNotifications]);
+
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const markAsRead = async (id: string) => {
@@ -83,57 +121,77 @@ export function NotificationDropdown() {
   };
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <button
+        ref={triggerRef}
+        type="button"
         onClick={() => setShowNotifications(!showNotifications)}
-        className="p-2 hover:bg-white/10 rounded-lg transition-colors text-slate-300 hover:text-white relative"
+        aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+        aria-expanded={showNotifications}
+        aria-controls={showNotifications ? popoverId : undefined}
         title="Notifications"
+        className="p-2 hover:bg-white rounded-md transition-colors text-[#475569] hover:text-[#2957A4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2957A4] relative"
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full animate-pulse ring-2 ring-[#1C355B]" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#B42318] rounded-full ring-2 ring-[#F8FAFC]" />
         )}
       </button>
 
       {showNotifications && (
-        <div className="absolute bottom-12 left-0 w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 z-50 text-gray-800 p-3 max-h-96 overflow-y-auto">
-          <div className="flex justify-between items-center mb-2 pb-2 border-b border-gray-100">
-            <span className="font-semibold text-xs text-gray-700 flex items-center gap-1.5">
-              <Bell className="w-3.5 h-3.5 text-blue-600" />
+        <div
+          id={popoverId}
+          role="region"
+          aria-label="Notifications"
+          className="absolute bottom-12 left-0 w-[min(288px,calc(100vw-2rem))] bg-white rounded-xl shadow-xl border border-[#E2E8F0] z-50 text-[#201E1E] p-3 max-h-80 overflow-y-auto"
+        >
+          <div className="flex justify-between items-center mb-2 pb-2 border-b border-[#E2E8F0]">
+            <span className="font-semibold text-xs text-[#201E1E] flex items-center gap-1.5">
+              <Bell className="w-3.5 h-3.5 text-[#2957A4]" />
               Notifications ({unreadCount})
             </span>
             <button
-              onClick={() => setShowNotifications(false)}
-              className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-0.5 rounded hover:bg-gray-100"
+              type="button"
+              onClick={() => closeNotifications(true)}
+              className="text-[#475569] hover:text-[#201E1E] text-xs px-2 py-0.5 rounded hover:bg-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2957A4]"
             >
               Close
             </button>
           </div>
           {notifications.length === 0 ? (
-            <p className="text-xs text-gray-500 text-center py-4">No notifications</p>
+            <p className="text-xs text-[#475569] text-center py-4">No notifications</p>
           ) : (
             <div className="space-y-1.5">
               {notifications.map((n) => (
-                <div
+                <button
                   key={n.id}
+                  type="button"
                   onClick={() => {
                     if (!n.isRead) markAsRead(n.id);
                   }}
-                  className={`p-2.5 rounded-xl text-xs transition-colors cursor-pointer text-left ${
+                  className={`w-full p-2.5 rounded-lg text-xs transition-colors cursor-pointer text-left border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2957A4] ${
                     n.isRead
-                      ? 'bg-gray-50/80 text-gray-500 hover:bg-gray-100/80'
-                      : 'bg-blue-50 text-blue-900 font-medium hover:bg-blue-100/90 border border-blue-200/50'
+                      ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:bg-[#F1F5F9]'
+                      : 'bg-[#EEF3FB] border-[#2957A4]/20 text-[#201E1E] font-medium hover:bg-[#E2EAF7]'
                   }`}
                 >
-                  <p className="font-semibold text-gray-800">{n.title}</p>
-                  <p className="mt-0.5 text-gray-600">{n.message}</p>
-                  <span className="text-[10px] text-gray-400 block mt-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-semibold text-[#201E1E]">{n.title}</p>
+                    {!n.isRead && (
+                      <span className="inline-flex items-center shrink-0 mt-1">
+                        <span className="w-2 h-2 rounded-full bg-[#2957A4]" aria-hidden="true" />
+                        <span className="sr-only">Unread notification</span>
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[#475569]">{n.message}</p>
+                  <span className="text-[11px] text-[#475569] block mt-1">
                     {new Date(n.createdAt).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           )}

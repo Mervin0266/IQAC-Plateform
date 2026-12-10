@@ -16,7 +16,15 @@
  * - InstitutionalReportGeneratorDialog and backend report services are 100% preserved and accessible via header button.
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ResponsiveContainer,
   PieChart,
@@ -28,6 +36,10 @@ import { AppShell, PageHeader } from './design-system';
 import { useDashboardData } from '../hooks/useDashboardData';
 import { useAuth } from '../contexts/AuthContext';
 import {
+  DashboardTabId,
+  useDashboardWorkspace,
+} from '../contexts/DashboardWorkspaceContext';
+import {
   LayoutGrid,
   Compass,
   Users,
@@ -37,10 +49,13 @@ import {
   Layers,
   ShieldCheck,
   RefreshCw,
-  FileText
+  FileText,
+  ChevronDown,
+  Check,
+  MoreHorizontal,
 } from 'lucide-react';
 import { InstitutionalReportGeneratorDialog } from './InstitutionalReportGeneratorDialog';
-import { UniversalFilterBar, FilterState } from './analytics/UniversalFilterBar';
+import { UniversalFilterBar } from './analytics/UniversalFilterBar';
 import { ExecutiveOverviewView } from './analytics/ExecutiveOverviewView';
 import { ExploreAnalyticsView } from './analytics/ExploreAnalyticsView';
 import { DiversityAnalyticsView } from './analytics/DiversityAnalyticsView';
@@ -112,11 +127,11 @@ export function DashboardChartTooltip({
   }
 
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-lg text-xs min-w-[190px] max-w-[300px] z-50">
-      <div className="border-b border-slate-100 pb-2 mb-2">
-        <p className="font-semibold text-slate-900 leading-tight">{title}</p>
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-lg text-xs min-w-[190px] max-w-[300px] z-50">
+      <div className="border-b border-[#E2E8F0]/80 pb-2 mb-2">
+        <p className="font-semibold text-[#201E1E] leading-tight">{title}</p>
         {subtitle && (
-          <p className="text-[10px] text-slate-500 font-medium mt-0.5">{subtitle}</p>
+          <p className="text-xs text-[#475569] font-medium mt-0.5">{subtitle}</p>
         )}
       </div>
       <div className="space-y-1.5">
@@ -135,9 +150,9 @@ export function DashboardChartTooltip({
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: color }}
                 />
-                <span className="text-[11px] text-slate-600 truncate">{name}</span>
+                <span className="text-xs text-[#475569] truncate">{name}</span>
               </div>
-              <span className="text-[11px] font-semibold text-slate-900 tabular-nums shrink-0">
+              <span className="text-xs font-semibold text-[#201E1E] tabular-nums shrink-0">
                 {formattedVal}
               </span>
             </div>
@@ -145,13 +160,13 @@ export function DashboardChartTooltip({
         })}
       </div>
       {isNaac && itemData?.score !== undefined && itemData?.target !== undefined && (
-        <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-          <span className="text-slate-500 font-medium">Attainment Status</span>
+        <div className="mt-2 pt-2 border-t border-[#E2E8F0]/80 flex items-center justify-between text-xs">
+          <span className="text-[#475569] font-medium">Attainment Status</span>
           <span
             className={`font-semibold px-1.5 py-0.5 rounded ${
               Number(itemData.score) >= Number(itemData.target)
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                ? 'bg-[#ECFDF3] text-[#067647] border border-[#ABEFC6]'
+                : 'bg-[#FFF4D8] text-[#8A5C00] border border-[#D2AE6D]/70'
             }`}
           >
             {Number(itemData.score) >= Number(itemData.target) ? 'Target Met' : 'In Progress'}
@@ -229,8 +244,8 @@ export function DashboardDonutChart({
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: color }}
               />
-              <span className="text-[11px] text-slate-600">{item.name}:</span>
-              <span className="text-[11px] font-semibold text-slate-900 tabular-nums">
+              <span className="text-xs text-slate-600">{item.name}:</span>
+              <span className="text-xs font-semibold text-slate-900 tabular-nums">
                 {count.toLocaleString('en-IN')} ({pct}%)
               </span>
             </div>
@@ -241,78 +256,429 @@ export function DashboardDonutChart({
   );
 }
 
+interface MainTabDefinition {
+  id: DashboardTabId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const MAIN_TABS: MainTabDefinition[] = [
+  { id: 'overview', label: '1. Executive Overview', icon: LayoutGrid },
+  { id: 'explore', label: '2. Explore Analytics', icon: Compass },
+  { id: 'diversity', label: '3. Diversity & Inclusion', icon: Users },
+  { id: 'comparison', label: '4. Comparison Studio', icon: Scale },
+  { id: 'builder', label: '5. Custom Analysis Builder', icon: Sparkles },
+  { id: 'formula', label: '6. Metric & Formula Studio', icon: Calculator },
+  { id: 'dashboards', label: '7. My Dashboards', icon: Layers },
+  { id: 'governance', label: '8. Data Governance', icon: ShieldCheck },
+];
+
+interface DashboardTabNavProps {
+  activeTab: DashboardTabId;
+  onSelectTab: (tabId: DashboardTabId) => void;
+  idPrefix: string;
+}
+
+function DashboardTabNav({ activeTab, onSelectTab, idPrefix }: DashboardTabNavProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const measureTabRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const measureMoreRef = useRef<HTMLSpanElement>(null);
+  const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+  const menuItemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const moreMenuId = useId();
+
+  const [visibleCount, setVisibleCount] = useState<number>(MAIN_TABS.length);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+
+  const computeVisibleCount = useCallback(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const availableWidth = container.clientWidth - 16; // account for container px-2 + borders
+    if (availableWidth <= 0) return;
+
+    const widths = MAIN_TABS.map(
+      (_, idx) => measureTabRefs.current[idx]?.offsetWidth ?? 138
+    );
+    const gap = 2; // gap-0.5
+    const totalAllWidth =
+      widths.reduce((sum, w) => sum + w, 0) + gap * (MAIN_TABS.length - 1);
+
+    if (totalAllWidth <= availableWidth) {
+      setVisibleCount(MAIN_TABS.length);
+      return;
+    }
+
+    // Reserve worst-case More button width (base trigger + active badge/suffix) so switching into More never overflows
+    const minActiveMoreReserve = availableWidth < 480 ? 190 : 244;
+    const moreWidth = Math.max(
+      measureMoreRef.current?.offsetWidth ?? minActiveMoreReserve,
+      minActiveMoreReserve
+    );
+    const navGap = 8; // gap-2 between tablist and More button
+    const budget = availableWidth - moreWidth - navGap;
+
+    let used = 0;
+    let fit = 0;
+    for (let i = 0; i < widths.length; i += 1) {
+      const nextWidth = (i > 0 ? gap : 0) + widths[i];
+      if (used + nextWidth <= budget) {
+        used += nextWidth;
+        fit += 1;
+      } else {
+        break;
+      }
+    }
+
+    setVisibleCount(Math.max(1, Math.min(fit, MAIN_TABS.length - 1)));
+  }, []);
+
+  useLayoutEffect(() => {
+    computeVisibleCount();
+
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) computeVisibleCount();
+      });
+    }
+
+    const container = containerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const observer = new ResizeObserver(() => {
+      computeVisibleCount();
+    });
+    observer.observe(container);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [computeVisibleCount]);
+
+  // Close More menu if all tabs fit again
+  useEffect(() => {
+    if (visibleCount >= MAIN_TABS.length && isMoreOpen) {
+      setIsMoreOpen(false);
+    }
+  }, [visibleCount, isMoreOpen]);
+
+  // Click outside & Escape handling for More menu with focus restoration
+  useEffect(() => {
+    if (!isMoreOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setIsMoreOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsMoreOpen(false);
+        requestAnimationFrame(() => moreButtonRef.current?.focus());
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMoreOpen]);
+
+  const visibleTabs = useMemo(
+    () => MAIN_TABS.slice(0, visibleCount),
+    [visibleCount]
+  );
+  const overflowTabs = useMemo(
+    () => MAIN_TABS.slice(visibleCount),
+    [visibleCount]
+  );
+
+  const activeOverflowTab = useMemo(
+    () => overflowTabs.find((t) => t.id === activeTab) ?? null,
+    [overflowTabs, activeTab]
+  );
+
+  const handleTabListKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    if (visibleTabs.length === 0) return;
+
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') {
+      nextIndex = (index + 1) % visibleTabs.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + visibleTabs.length) % visibleTabs.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = visibleTabs.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const targetTab = visibleTabs[nextIndex];
+      tabButtonRefs.current[targetTab.id]?.focus();
+    }
+  };
+
+  const handleMenuKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    if (overflowTabs.length === 0) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = (index + 1) % overflowTabs.length;
+      menuItemRefs.current[next]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const prev = (index - 1 + overflowTabs.length) % overflowTabs.length;
+      menuItemRefs.current[prev]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      menuItemRefs.current[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      menuItemRefs.current[overflowTabs.length - 1]?.focus();
+    }
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative bg-white border border-[#E2E8F0] px-2 py-1.5 rounded-xl shadow-xs"
+    >
+      {/* Hidden intrinsic measurement strip clipped to container so it never causes viewport overflow */}
+      <div
+        aria-hidden="true"
+        className="invisible pointer-events-none absolute top-0 left-0 flex items-center gap-0.5 whitespace-nowrap overflow-hidden max-w-full"
+      >
+        {MAIN_TABS.map((tab, idx) => {
+          const Icon = tab.icon;
+          return (
+            <span
+              key={`measure-${tab.id}`}
+              ref={(el) => {
+                measureTabRefs.current[idx] = el;
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1.5 border border-transparent text-xs font-semibold shrink-0"
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span>{tab.label}</span>
+            </span>
+          );
+        })}
+        <span
+          ref={measureMoreRef}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-transparent text-xs font-semibold shrink-0"
+        >
+          <MoreHorizontal className="w-3.5 h-3.5 shrink-0" />
+          <span>More (7)</span>
+          <span className="max-w-[84px] sm:max-w-[140px] truncate text-xs">
+            • Analysis Builder
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+        </span>
+      </div>
+
+      {/* Visible Responsive Tab Bar + Sibling Overflow More Menu */}
+      <nav
+        aria-label="Dashboard views"
+        className="flex items-center justify-between gap-2 min-w-0"
+      >
+        <div
+          role="tablist"
+          aria-label="Dashboard sections"
+          className="flex items-center gap-0.5 min-w-0 flex-1"
+        >
+          {visibleTabs.map((tab, idx) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            const isFocusable = isActive || (Boolean(activeOverflowTab) && idx === 0);
+
+            return (
+              <button
+                key={tab.id}
+                id={`${idPrefix}-tab-${tab.id}`}
+                ref={(el) => {
+                  tabButtonRefs.current[tab.id] = el;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={isActive ? `${idPrefix}-panel` : undefined}
+                tabIndex={isFocusable ? 0 : -1}
+                onClick={() => onSelectTab(tab.id)}
+                onKeyDown={(e) => handleTabListKeyDown(e, idx)}
+                className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2957A4] ${
+                  isActive
+                    ? 'bg-[#EEF3FB] text-[#2957A4] border border-[#2957A4]/30 font-semibold'
+                    : 'text-[#475569] hover:text-[#201E1E] hover:bg-[#F8FAFC] border border-transparent font-medium'
+                }`}
+              >
+                <Icon
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    isActive ? 'text-[#2957A4]' : 'text-[#64748B]'
+                  }`}
+                />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {overflowTabs.length > 0 && (
+          <div ref={menuContainerRef} className="relative shrink-0">
+            <button
+              ref={moreButtonRef}
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={isMoreOpen}
+              aria-controls={isMoreOpen ? moreMenuId : undefined}
+              onClick={() => {
+                setIsMoreOpen((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    requestAnimationFrame(() => menuItemRefs.current[0]?.focus());
+                  }
+                  return next;
+                });
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2957A4] ${
+                activeOverflowTab
+                  ? 'bg-[#EEF3FB] text-[#2957A4] border border-[#2957A4]/30 font-semibold'
+                  : 'bg-[#F8FAFC] text-[#201E1E] hover:bg-[#F1F5F9] border border-[#E2E8F0] font-medium'
+              }`}
+            >
+              <MoreHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>More ({overflowTabs.length})</span>
+              {activeOverflowTab && (
+                <span className="max-w-[84px] sm:max-w-[140px] truncate text-xs font-semibold text-[#2957A4]">
+                  • {activeOverflowTab.label.replace(/^\d+\.\s*/, '')}
+                </span>
+              )}
+              <ChevronDown
+                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+                  isMoreOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {isMoreOpen && (
+              <div
+                id={moreMenuId}
+                role="menu"
+                aria-label="Additional dashboard views"
+                className="absolute right-0 top-full mt-1.5 w-[min(256px,calc(100vw-2rem))] bg-white border border-[#E2E8F0] rounded-xl shadow-xl p-1.5 z-50 space-y-0.5"
+              >
+                {overflowTabs.map((tab, idx) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      ref={(el) => {
+                        menuItemRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={isActive}
+                      onClick={() => {
+                        onSelectTab(tab.id);
+                        setIsMoreOpen(false);
+                        requestAnimationFrame(() => moreButtonRef.current?.focus());
+                      }}
+                      onKeyDown={(e) => handleMenuKeyDown(e, idx)}
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2957A4] ${
+                        isActive
+                          ? 'bg-[#EEF3FB] text-[#2957A4] font-semibold'
+                          : 'text-[#201E1E] hover:bg-[#F8FAFC] font-medium'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Icon
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isActive ? 'text-[#2957A4]' : 'text-[#64748B]'
+                          }`}
+                        />
+                        <span className="truncate">{tab.label}</span>
+                      </span>
+                      {isActive && (
+                        <Check className="w-3.5 h-3.5 text-[#2957A4] shrink-0" aria-hidden="true" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </nav>
+    </div>
+  );
+}
+
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const { user } = useAuth();
   const dashboard = useDashboardData();
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+  const tabsIdPrefix = useId();
 
-  // Active Main Navigation Tab
-  const [activeTab, setActiveTab] = useState<
-    'overview' | 'explore' | 'diversity' | 'comparison' | 'builder' | 'formula' | 'dashboards' | 'governance'
-  >('overview');
+  const {
+    activeTab,
+    setActiveTab,
+    appliedFilters,
+    draftFilters,
+    hierarchy,
+    isAllFiltersOpen,
+    setIsAllFiltersOpen,
+    hasPendingDraft,
+    canReset,
+    appliedQueryString,
+    reportScope,
+    analyticsSnapshot,
+    setAnalyticsSnapshot,
+    updateAutoAppliedFilters,
+    setDraftAcademicYears,
+    applyDraftFilters,
+    discardDraftFilters,
+    resetWorkspace,
+  } = useDashboardWorkspace();
 
   // Complete Institutional Report Dialog Modal state
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
 
-  // Available Academic Years across the institutional database
-  const availableYears = [
-    'AY 2026–27',
-    'AY 2025–26',
-    'AY 2024–25',
-    'AY 2023–24',
-    'AY 2022–23',
-    'AY 2021–22',
-    'AY 2020–21'
-  ];
-
-  // Global Universal Filters
-  const [filters, setFilters] = useState<FilterState>({
-    campus: 'All',
-    school: 'All',
-    department: 'All',
-    academicYears: ['AY 2026–27', 'AY 2025–26', 'AY 2024–25', 'AY 2023–24'],
-    programLevel: 'All',
-    batch: 'All',
-    indexing: 'All'
-  });
-
-  // Filter dropdown options
-  const [campuses, setCampuses] = useState<Array<{ id: string; name: string }>>([]);
-  const [schools, setSchools] = useState<Array<{ id: string; name: string; campusId?: string }>>([]);
-  const [departments, setDepartments] = useState<Array<{ id: string; name: string; shortName?: string; schoolId?: string }>>([]);
-
-  // Live Analytics Data from Centralized Service
-  const [analyticsData, setAnalyticsData] = useState<any>(null);
+  // Live Analytics Data synced with DashboardWorkspaceContext snapshot
+  const [analyticsData, setAnalyticsData] = useState<any>(() =>
+    analyticsSnapshot?.queryString === appliedQueryString ? analyticsSnapshot.data : null
+  );
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
+  const [manualRefreshTick, setManualRefreshTick] = useState(0);
+  const analyticsSnapshotRef = useRef(analyticsSnapshot);
+  analyticsSnapshotRef.current = analyticsSnapshot;
+  const lastHandledRefreshTickRef = useRef(manualRefreshTick);
 
   // Custom metrics list
   const [customMetrics, setCustomMetrics] = useState<any[]>([]);
 
-  // Load Hierarchy metadata for dropdowns
-  useEffect(() => {
-    async function loadHierarchy() {
-      try {
-        const token = user?.token;
-        const res = await fetch(`${API_URL}/api/institutional-analytics/report-config`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {}
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && json.data) {
-            setCampuses(json.data.campuses || []);
-            setSchools(json.data.schools || []);
-            setDepartments(json.data.departments || []);
-          }
-        }
-      } catch (err) {
-        console.warn('Failed to load filter options:', err);
-      }
-    }
-    loadHierarchy();
-  }, [user?.token, API_URL]);
-
   // Load custom metrics from API
-  const fetchCustomMetrics = async () => {
+  const fetchCustomMetrics = useCallback(async () => {
     try {
       const token = user?.token;
       const res = await fetch(`${API_URL}/api/institutional-analytics/metric-catalog`, {
@@ -327,50 +693,77 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     } catch (err) {
       console.warn('Failed to fetch metric catalog:', err);
     }
-  };
+  }, [user?.token, API_URL]);
 
   useEffect(() => {
     fetchCustomMetrics();
-  }, [user?.token, API_URL]);
+  }, [fetchCustomMetrics]);
 
-  // Fetch Centralized Institutional Analytics when filters change
-  const fetchAnalytics = async () => {
-    setLoadingAnalytics(true);
-    try {
-      const token = user?.token;
-      const params = new URLSearchParams();
-      if (filters.campus !== 'All') params.append('campus', filters.campus);
-      if (filters.school !== 'All') params.append('school', filters.school);
-      if (filters.department !== 'All') params.append('department', filters.department);
+  // Fetch Centralized Institutional Analytics only after hierarchy/default years settle
+  useEffect(() => {
+    if (hierarchy.status === 'idle' || hierarchy.status === 'loading') {
+      return;
+    }
 
-      if (filters.academicYears.length > 0 && filters.academicYears.length < availableYears.length) {
-        params.append('academicYears', filters.academicYears.join(','));
-      }
+    const isManualRefresh = manualRefreshTick !== lastHandledRefreshTickRef.current;
+    if (
+      !isManualRefresh &&
+      analyticsSnapshotRef.current &&
+      analyticsSnapshotRef.current.queryString === appliedQueryString
+    ) {
+      setAnalyticsData(analyticsSnapshotRef.current.data);
+      return;
+    }
 
-      if (filters.programLevel !== 'All') params.append('program', filters.programLevel);
-      if (filters.indexing !== 'All') params.append('indexing', filters.indexing);
-      if (filters.batch !== 'All') params.append('batch', filters.batch);
+    lastHandledRefreshTickRef.current = manualRefreshTick;
+    const controller = new AbortController();
 
-      const res = await fetch(`${API_URL}/api/institutional-analytics/dashboard?${params.toString()}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {}
-      });
+    async function loadDashboardAnalytics() {
+      setLoadingAnalytics(true);
+      try {
+        const token = user?.token;
+        const url = appliedQueryString
+          ? `${API_URL}/api/institutional-analytics/dashboard?${appliedQueryString}`
+          : `${API_URL}/api/institutional-analytics/dashboard`;
+        const res = await fetch(url, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          signal: controller.signal,
+        });
 
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && json.data) {
-          setAnalyticsData(json.data);
+        if (res.ok) {
+          const json = await res.json();
+          if (!controller.signal.aborted && json.success && json.data) {
+            setAnalyticsData(json.data);
+            setAnalyticsSnapshot({
+              queryString: appliedQueryString,
+              data: json.data,
+            });
+          }
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.warn('Analytics fetch error:', err);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingAnalytics(false);
         }
       }
-    } catch (err) {
-      console.warn('Analytics fetch error:', err);
-    } finally {
-      setLoadingAnalytics(false);
     }
-  };
 
-  useEffect(() => {
-    fetchAnalytics();
-  }, [filters, user?.token]);
+    loadDashboardAnalytics();
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    hierarchy.status,
+    appliedQueryString,
+    user?.token,
+    API_URL,
+    manualRefreshTick,
+    setAnalyticsSnapshot,
+  ]);
 
   // Fetch Faculty Expansion & Achievements Analytics
   const [expansionStats, setExpansionStats] = useState({
@@ -382,6 +775,8 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   });
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchExpansion = async () => {
       try {
         const token = user?.token || (() => {
@@ -394,13 +789,16 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         })() || localStorage.getItem('token');
         if (!token) return;
         const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+        const opts = { headers, signal: controller.signal };
         const [pdRes, itRes, awRes, ecRes, perRes] = await Promise.allSettled([
-          fetch(`${API_URL}/api/professional-developments/stats`, { headers }).then(r => r.json()),
-          fetch(`${API_URL}/api/invited-talks/stats`, { headers }).then(r => r.json()),
-          fetch(`${API_URL}/api/awards/stats`, { headers }).then(r => r.json()),
-          fetch(`${API_URL}/api/e-contents/stats`, { headers }).then(r => r.json()),
-          fetch(`${API_URL}/api/periodicals/stats`, { headers }).then(r => r.json())
+          fetch(`${API_URL}/api/professional-developments/stats`, opts).then(r => r.json()),
+          fetch(`${API_URL}/api/invited-talks/stats`, opts).then(r => r.json()),
+          fetch(`${API_URL}/api/awards/stats`, opts).then(r => r.json()),
+          fetch(`${API_URL}/api/e-contents/stats`, opts).then(r => r.json()),
+          fetch(`${API_URL}/api/periodicals/stats`, opts).then(r => r.json())
         ]);
+
+        if (controller.signal.aborted) return;
 
         setExpansionStats({
           profDev: pdRes.status === 'fulfilled' && pdRes.value?.success ? (pdRes.value.data?.totalPrograms || pdRes.value.data?.totalCount || 0) : 0,
@@ -410,39 +808,15 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           periodicals: perRes.status === 'fulfilled' && perRes.value?.success ? (perRes.value.data?.totalPeriodicals || perRes.value.data?.totalCount || 0) : 0
         });
       } catch (err) {
-        console.warn('Failed to load expansion stats:', err);
+        if (!controller.signal.aborted) {
+          console.warn('Failed to load expansion stats:', err);
+        }
       }
     };
     fetchExpansion();
-  }, [user?.token, filters.campus, filters.school, filters.department]);
 
-  const handleUpdateFilters = (updated: Partial<FilterState>) => {
-    setFilters(prev => ({ ...prev, ...updated }));
-  };
-
-  const handleResetFilters = () => {
-    setFilters({
-      campus: 'All',
-      school: 'All',
-      department: 'All',
-      academicYears: ['AY 2026–27', 'AY 2025–26', 'AY 2024–25', 'AY 2023–24'],
-      programLevel: 'All',
-      batch: 'All',
-      indexing: 'All'
-    });
-  };
-
-  // Main 8-Tab Navigation Definition
-  const MAIN_TABS = [
-    { id: 'overview', label: '1. Executive Overview', icon: LayoutGrid },
-    { id: 'explore', label: '2. Explore Analytics', icon: Compass },
-    { id: 'diversity', label: '3. Diversity & Inclusion', icon: Users },
-    { id: 'comparison', label: '4. Comparison Studio', icon: Scale },
-    { id: 'builder', label: '5. Custom Analysis Builder', icon: Sparkles },
-    { id: 'formula', label: '6. Metric & Formula Studio', icon: Calculator },
-    { id: 'dashboards', label: '7. My Dashboards', icon: Layers },
-    { id: 'governance', label: '8. Data Governance', icon: ShieldCheck }
-  ];
+    return () => controller.abort();
+  }, [user?.token, API_URL, appliedFilters.campus, appliedFilters.school, appliedFilters.department]);
 
   return (
     <AppShell currentPage="dashboard" onNavigate={onNavigate}>
@@ -458,9 +832,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             <button
               type="button"
               onClick={() => setIsReportDialogOpen(true)}
-              className="inline-flex items-center gap-2 h-9 px-4 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all shadow-sm group"
+              className="inline-flex items-center gap-2 h-9 px-4 text-xs font-semibold text-white bg-[#2957A4] hover:bg-[#1E407A] rounded-xl transition-all shadow-sm group"
             >
-              <FileText className="w-4 h-4 text-blue-100 group-hover:scale-105 transition-transform" />
+              <FileText className="w-4 h-4 text-white/80 group-hover:scale-105 transition-transform" />
               <span>Generate Report</span>
             </button>
 
@@ -468,144 +842,128 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               type="button"
               onClick={() => {
                 dashboard.refetchDashboard();
-                fetchAnalytics();
+                setManualRefreshTick((prev) => prev + 1);
                 fetchCustomMetrics();
               }}
               disabled={loadingAnalytics}
-              className="inline-flex items-center gap-2 h-9 px-3.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-xl transition-all shadow-xs disabled:opacity-50"
+              className="inline-flex items-center gap-2 h-9 px-3.5 text-xs font-semibold text-[#201E1E] bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] hover:border-[#CBD5E1] rounded-xl transition-all shadow-xs disabled:opacity-50"
               title="Refresh Live Analytics"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loadingAnalytics ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#475569] ${loadingAnalytics ? 'animate-spin' : ''}`} />
               <span>{loadingAnalytics ? 'Syncing...' : 'Refresh'}</span>
             </button>
           </div>
         }
       />
 
-      {/* 2. Global Universal Filter Bar */}
+      {/* 2. Responsive Eight-Tab Navigation Header */}
+      <DashboardTabNav activeTab={activeTab} onSelectTab={setActiveTab} idPrefix={tabsIdPrefix} />
+
+      {/* 3. Global Hybrid Universal Filter Bar */}
       <UniversalFilterBar
-        filters={filters}
-        onChange={handleUpdateFilters}
-        onReset={handleResetFilters}
-        availableYears={availableYears}
-        campuses={campuses}
-        schools={schools}
-        departments={departments}
-        isLoading={loadingAnalytics}
+        filters={appliedFilters}
+        draftFilters={draftFilters}
+        onChange={updateAutoAppliedFilters}
+        onDraftYearsChange={setDraftAcademicYears}
+        onApplyDraft={applyDraftFilters}
+        onDiscardDraft={discardDraftFilters}
+        hasPendingDraft={hasPendingDraft}
+        onReset={() => resetWorkspace(activeTab)}
+        canReset={canReset}
+        availableYears={hierarchy.availableYears}
+        defaultYears={hierarchy.defaultAcademicYears}
+        campuses={hierarchy.campuses}
+        schools={hierarchy.schools}
+        departments={hierarchy.departments}
+        isAllFiltersOpen={isAllFiltersOpen}
+        onToggleAllFilters={() => setIsAllFiltersOpen((prev) => !prev)}
+        isLoading={loadingAnalytics || hierarchy.status === 'loading'}
       />
 
-      {/* 3. Main Navigation Tab Switcher */}
-      <div className="bg-slate-100/90 border border-slate-200/80 p-1.5 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-2">
-        <nav className="flex flex-wrap items-center gap-1" aria-label="Dashboard views">
-          {MAIN_TABS.map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors ${
-                  isActive
-                    ? 'bg-white text-blue-700 shadow-xs border border-slate-200 font-semibold ring-1 ring-slate-200/50'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-blue-600' : 'text-slate-400'}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <span className="text-[11px] text-slate-400 font-medium px-3 hidden xl:inline">
-          CHRIST Institutional Analytics Platform
-        </span>
-      </div>
-
       {/* 4. Tab Content Panes */}
+      <div
+        role="tabpanel"
+        id={`${tabsIdPrefix}-panel`}
+        aria-label={MAIN_TABS.find((t) => t.id === activeTab)?.label || 'Dashboard panel'}
+      >
+        {/* TAB 1: EXECUTIVE OVERVIEW */}
+        {activeTab === 'overview' && (
+          <ExecutiveOverviewView
+            analyticsData={analyticsData}
+            dashboard={dashboard}
+            onNavigate={onNavigate}
+            tooltipComponent={DashboardChartTooltip}
+            isLoading={loadingAnalytics || hierarchy.status === 'loading'}
+          />
+        )}
 
-      {/* TAB 1: EXECUTIVE OVERVIEW */}
-      {activeTab === 'overview' && (
-        <ExecutiveOverviewView
-          analyticsData={analyticsData}
-          dashboard={dashboard}
-          onNavigate={onNavigate}
-          tooltipComponent={DashboardChartTooltip}
-        />
-      )}
+        {/* TAB 2: EXPLORE ANALYTICS */}
+        {activeTab === 'explore' && (
+          <ExploreAnalyticsView
+            analyticsData={analyticsData}
+            dashboard={dashboard}
+            expansionStats={expansionStats}
+            onNavigate={onNavigate}
+            tooltipComponent={DashboardChartTooltip}
+            donutChartComponent={DashboardDonutChart}
+          />
+        )}
 
-      {/* TAB 2: EXPLORE ANALYTICS */}
-      {activeTab === 'explore' && (
-        <ExploreAnalyticsView
-          analyticsData={analyticsData}
-          dashboard={dashboard}
-          expansionStats={expansionStats}
-          onNavigate={onNavigate}
-          tooltipComponent={DashboardChartTooltip}
-          donutChartComponent={DashboardDonutChart}
-        />
-      )}
+        {/* TAB 3: DIVERSITY & INCLUSION */}
+        {activeTab === 'diversity' && (
+          <DiversityAnalyticsView
+            analyticsData={analyticsData}
+            tooltipComponent={DashboardChartTooltip}
+            donutChartComponent={DashboardDonutChart}
+          />
+        )}
 
-      {/* TAB 3: DIVERSITY & INCLUSION */}
-      {activeTab === 'diversity' && (
-        <DiversityAnalyticsView
-          analyticsData={analyticsData}
-          tooltipComponent={DashboardChartTooltip}
-          donutChartComponent={DashboardDonutChart}
-        />
-      )}
+        {/* TAB 4: ADVANCED COMPARISON STUDIO */}
+        {activeTab === 'comparison' && (
+          <ComparisonStudioView
+            departments={hierarchy.departments}
+            academicYears={appliedFilters.academicYears}
+            tooltipComponent={DashboardChartTooltip}
+          />
+        )}
 
-      {/* TAB 4: ADVANCED COMPARISON STUDIO */}
-      {activeTab === 'comparison' && (
-        <ComparisonStudioView
-          departments={departments}
-          academicYears={filters.academicYears}
-          tooltipComponent={DashboardChartTooltip}
-        />
-      )}
+        {/* TAB 5: CUSTOM ANALYSIS BUILDER */}
+        {activeTab === 'builder' && (
+          <AnalysisBuilderView
+            tooltipComponent={DashboardChartTooltip}
+            onSaveWidget={(widget) => {
+              console.log('Saved custom widget:', widget);
+            }}
+          />
+        )}
 
-      {/* TAB 5: CUSTOM ANALYSIS BUILDER */}
-      {activeTab === 'builder' && (
-        <AnalysisBuilderView
-          tooltipComponent={DashboardChartTooltip}
-          onSaveWidget={(widget) => {
-            console.log('Saved custom widget:', widget);
-          }}
-        />
-      )}
+        {/* TAB 6: METRIC & FORMULA STUDIO */}
+        {activeTab === 'formula' && (
+          <MetricFormulaStudioView
+            customMetrics={customMetrics}
+            onRefreshMetrics={fetchCustomMetrics}
+          />
+        )}
 
-      {/* TAB 6: METRIC & FORMULA STUDIO */}
-      {activeTab === 'formula' && (
-        <MetricFormulaStudioView
-          customMetrics={customMetrics}
-          onRefreshMetrics={fetchCustomMetrics}
-        />
-      )}
+        {/* TAB 7: MY DASHBOARDS */}
+        {activeTab === 'dashboards' && (
+          <MyDashboardsView
+            tooltipComponent={DashboardChartTooltip}
+            onNavigateToBuilder={() => setActiveTab('builder')}
+          />
+        )}
 
-      {/* TAB 7: MY DASHBOARDS */}
-      {activeTab === 'dashboards' && (
-        <MyDashboardsView
-          tooltipComponent={DashboardChartTooltip}
-          onNavigateToBuilder={() => setActiveTab('builder')}
-        />
-      )}
-
-      {/* TAB 8: DATA QUALITY & GOVERNANCE */}
-      {activeTab === 'governance' && (
-        <DataQualityGovernanceView onNavigate={onNavigate} />
-      )}
+        {/* TAB 8: DATA QUALITY & GOVERNANCE */}
+        {activeTab === 'governance' && (
+          <DataQualityGovernanceView onNavigate={onNavigate} />
+        )}
+      </div>
 
       {/* Complete Institutional Report Generator Dialog Modal — PRESERVED */}
       <InstitutionalReportGeneratorDialog
         isOpen={isReportDialogOpen}
         onClose={() => setIsReportDialogOpen(false)}
-        initialScope={{
-          campus: filters.campus !== 'All' ? filters.campus : undefined,
-          school: filters.school !== 'All' ? filters.school : undefined,
-          departments: filters.department !== 'All' ? [filters.department] : undefined,
-          academicYears: filters.academicYears
-        }}
+        initialScope={reportScope}
       />
     </AppShell>
   );

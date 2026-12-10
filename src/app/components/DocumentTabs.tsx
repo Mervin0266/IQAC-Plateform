@@ -17,27 +17,32 @@ export function DocumentTabs({ activeTab, setActiveTab }: DocumentTabsProps) {
   ];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
-      <div className="flex overflow-x-auto">
+    <div className="bg-white rounded-xl shadow-xs border border-[#E2E8F0] overflow-hidden">
+      <div className="flex overflow-x-auto" role="group" aria-label="Course document categories">
         {tabs.map((tab) => {
           const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              type="button"
+              aria-pressed={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center space-x-2 px-6 py-4 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'border-blue-500 text-blue-600 bg-blue-50'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              className={`flex items-center space-x-2 px-5 py-3.5 border-b-2 font-semibold text-xs transition-colors whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2957A4]/30 ${
+                isActive
+                  ? 'border-[#2957A4] text-[#2957A4] bg-[#EEF3FB]/60'
+                  : 'border-transparent text-[#475569] hover:text-[#201E1E] hover:bg-[#F8FAFC]'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{tab.label}</span>
-              <span className={`px-2 py-1 rounded-full text-xs ${
-                activeTab === tab.id
-                  ? 'bg-blue-100 text-blue-600'
-                  : 'bg-gray-100 text-gray-600'
-              }`}>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
+                  isActive
+                    ? 'bg-[#2957A4] text-white'
+                    : 'bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]'
+                }`}
+              >
                 {tab.count}
               </span>
             </button>

@@ -317,7 +317,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
               <div className="mb-5 p-3.5 bg-blue-50/90 border border-blue-200 rounded-xl flex items-center justify-between text-xs text-blue-900 shadow-xs">
                 <div>
                   <p className="font-semibold text-blue-950">Active Session: {user.name || user.email}</p>
-                  <p className="text-[11px] text-blue-700">Role: <span className="font-mono uppercase">{user.role}</span></p>
+                  <p className="text-xs text-blue-700">Role: <span className="font-mono uppercase">{user.role}</span></p>
                 </div>
                 <button
                   type="button"
@@ -331,11 +331,11 @@ export function LoginPage({ onBack }: LoginPageProps) {
 
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2F4692] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#2F4692] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                   INSTITUTIONAL PORTAL
                 </span>
                 {isLocalTestMode && (
-                  <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                     Local Test Mode
                   </span>
                 )}
@@ -374,7 +374,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
                           <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#2F4692] transition-colors">
                             {role.title}
                           </h3>
-                          <span className="text-[9px] font-mono px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded font-semibold border border-slate-200">
+                          <span className="text-[11px] font-mono px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded font-semibold border border-slate-200">
                             {role.roleTag}
                           </span>
                         </div>
@@ -429,7 +429,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
             <div className="mb-5 p-3.5 bg-blue-50/90 border border-blue-200 rounded-xl flex items-center justify-between text-xs text-blue-900 shadow-xs">
               <div>
                 <p className="font-semibold text-blue-950">Active Session: {user.name || user.email}</p>
-                <p className="text-[11px] text-blue-700">Role: <span className="font-mono uppercase">{user.role}</span></p>
+                <p className="text-xs text-blue-700">Role: <span className="font-mono uppercase">{user.role}</span></p>
               </div>
               <button
                 type="button"
@@ -445,7 +445,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
           {isLocalTestMode && (
             <div className="flex items-center justify-center gap-1.5 px-3 py-1 bg-amber-50/80 border border-amber-200/80 rounded-full mb-4 mx-auto w-fit">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              <span className="text-[10px] font-semibold text-amber-900 tracking-wide">
+              <span className="text-[11px] font-semibold text-amber-900 tracking-wide">
                 Local Test Mode — Synthetic Credentials
               </span>
             </div>
@@ -455,10 +455,10 @@ export function LoginPage({ onBack }: LoginPageProps) {
           {isLocalTestMode && (
             <div className="mb-5">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Select Test Role
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium">
+                <span className="text-[11px] text-slate-400 font-medium">
                   Auto-fills credentials
                 </span>
               </div>
@@ -478,7 +478,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
                       type="button"
                       disabled={!isLoginReady || isSubmitting}
                       onClick={() => handleRoleSelect(r)}
-                      className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-all text-center truncate disabled:opacity-60 ${
+                      className={`py-1.5 px-1 rounded-lg text-xs font-bold transition-all text-center truncate disabled:opacity-60 ${
                         isActive
                           ? 'bg-[#2F4692] text-white shadow-xs'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -502,7 +502,7 @@ export function LoginPage({ onBack }: LoginPageProps) {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-base font-bold text-slate-900">{selectedRoleData.title}</h2>
-                  <span className="text-[9px] font-mono px-1.5 py-0.2 bg-white text-slate-700 rounded font-semibold border border-slate-200">
+                  <span className="text-[11px] font-mono px-1.5 py-0.2 bg-white text-slate-700 rounded font-semibold border border-slate-200">
                     {selectedRoleData.roleTag}
                   </span>
                 </div>

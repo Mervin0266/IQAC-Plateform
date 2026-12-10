@@ -20,7 +20,7 @@ export function Header({ currentPage = 'dashboard', onNavigate }: HeaderProps) {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 bg-[#0B132B] border-b border-slate-800 text-white shadow-xs z-50">
+    <header className="fixed top-0 left-0 right-0 bg-[#1C355B] border-b border-slate-800 text-white shadow-xs z-50">
       <div className="px-6 py-3">
         <div className="flex items-center justify-between">
           {/* Logo and Title */}

@@ -24,14 +24,14 @@ export function AnnualReportsChart({ data }: AnnualReportsChartProps) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#4B5563' }} />
-            <YAxis tick={{ fontSize: 11, fill: '#4B5563' }} />
+            <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#4B5563' }} />
+            <YAxis tick={{ fontSize: 12, fill: '#4B5563' }} />
             <Tooltip content={<CustomTooltip />} />
             <Bar
               dataKey="completed"
               name="Completed"
               stackId="reports"
-              fill="#2f4692"
+              fill="#2855B9"
               radius={[0, 0, 0, 0]}
             />
             <Bar

@@ -263,7 +263,7 @@ export function IncubationsPage({ onNavigate, isPublicView = false }: Incubation
               <button
                 onClick={() => setViewMode('cards')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'cards' ? 'bg-white text-[#2f4692] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  viewMode === 'cards' ? 'bg-white text-[#2855B9] shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -273,7 +273,7 @@ export function IncubationsPage({ onNavigate, isPublicView = false }: Incubation
               <button
                 onClick={() => setViewMode('table')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'table' ? 'bg-white text-[#2f4692] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  viewMode === 'table' ? 'bg-white text-[#2855B9] shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <TableIcon className="w-3.5 h-3.5" />
@@ -291,7 +291,7 @@ export function IncubationsPage({ onNavigate, isPublicView = false }: Incubation
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-base font-black text-slate-900 group-hover:text-[#2f4692] transition-colors">{st.name}</h3>
+                          <h3 className="text-base font-black text-slate-900 group-hover:text-[#2855B9] transition-colors">{st.name}</h3>
                           <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
                             st.status === 'Active' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           }`}>

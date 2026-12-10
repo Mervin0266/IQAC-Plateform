@@ -43,6 +43,10 @@ import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { AppShell, PageHeader, StatCard, StatusBadge } from "./design-system";
+import { useAuth } from "../contexts/AuthContext";
+import { hasNirfUiAccess } from "./ranking/nirfTypes";
+import { NirfReportGenerationCard } from "./ranking/NirfReportGenerationCard";
+import { NirfReportWorkspace } from "./ranking/NirfReportWorkspace";
 
 interface RankingPageProps {
   onNavigate: (page: string) => void;
@@ -58,6 +62,11 @@ export function RankingPage({
   hideSidebar = false
 }: RankingPageProps) {
   const { data: publicData, loading: publicLoading, isCached: publicCached, retrievedAt: publicRetrievedAt } = usePublicOverview();
+  const { user } = useAuth();
+  const canUseNirfEngine = !isPublicView && hasNirfUiAccess(user);
+  const [nirfWorkspaceOpen, setNirfWorkspaceOpen] = useState(false);
+  const [nirfWorkspaceYear, setNirfWorkspaceYear] = useState<number | undefined>(undefined);
+
   // Sync tab with currentPage
   const getTabFromCurrentPage = (page: string) => {
     switch (page) {
@@ -753,7 +762,22 @@ export function RankingPage({
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {activeTab === "nirf" && (
             <div className="space-y-6">
-              {/* Category Standings */}
+              {canUseNirfEngine && nirfWorkspaceOpen ? (
+                <NirfReportWorkspace
+                  initialYear={nirfWorkspaceYear}
+                  onClose={() => setNirfWorkspaceOpen(false)}
+                />
+              ) : (
+                <>
+                  {canUseNirfEngine && (
+                    <NirfReportGenerationCard
+                      onOpenWorkspace={(yr) => {
+                        setNirfWorkspaceYear(yr);
+                        setNirfWorkspaceOpen(true);
+                      }}
+                    />
+                  )}
+                  {/* Category Standings */}
               <Card className="border border-gray-200 shadow-sm rounded-xl bg-white overflow-hidden">
                 <CardHeader className="bg-orange-50/60 border-b border-orange-100 p-5">
                   <div className="flex items-center justify-between">
@@ -868,6 +892,8 @@ export function RankingPage({
                   </table>
                 </CardContent>
               </Card>
+                </>
+              )}
             </div>
           )}
 

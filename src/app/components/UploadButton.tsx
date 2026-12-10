@@ -137,13 +137,17 @@ export function UploadButton({ activeTab, onRefresh }: UploadButtonProps) {
       {/* Fixed Upload Button */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogTrigger asChild>
-          <button className="fixed bottom-6 left-80 bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-full shadow-lg transition-colors z-50">
-            <Plus className="w-6 h-6" />
+          <button
+            type="button"
+            aria-label={`Upload new ${getDocumentTypeLabel()}`}
+            className="fixed bottom-6 right-6 bg-[#2957A4] hover:bg-[#1E407A] text-white p-3.5 rounded-full shadow-lg transition-colors z-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2957A4]/40"
+          >
+            <Plus className="w-5 h-5" aria-hidden="true" />
           </button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="w-[min(95vw,32rem)] bg-white border border-[#E2E8F0] rounded-xl p-6">
           <DialogHeader>
-            <DialogTitle>Upload New {getDocumentTypeLabel()}</DialogTitle>
+            <DialogTitle className="text-base font-semibold text-[#201E1E]">Upload New {getDocumentTypeLabel()}</DialogTitle>
             <DialogDescription className="sr-only">
               Upload a new {getDocumentTypeLabel()} document to the system.
             </DialogDescription>
@@ -151,39 +155,39 @@ export function UploadButton({ activeTab, onRefresh }: UploadButtonProps) {
           
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-200">
+              <div className="bg-[#FEF2F2] text-[#B42318] text-xs p-3 rounded-lg border border-[#B42318]/25">
                 {error}
               </div>
             )}
 
             {/* File Upload */}
             <div>
-              <Label htmlFor="file-upload">Select File</Label>
-              <div className="mt-1">
+              <Label htmlFor="file-upload" className="text-xs font-semibold text-[#201E1E]">Select File</Label>
+              <div className="mt-1.5">
                 <label
                   htmlFor="file-upload"
-                  className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+                  className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
                     selectedFile
-                      ? 'border-blue-400 bg-blue-50'
-                      : 'border-gray-300 bg-gray-50 hover:bg-gray-100'
+                      ? 'border-[#2957A4] bg-[#EEF3FB]/60'
+                      : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white'
                   }`}
                 >
                   <div className="flex flex-col items-center justify-center pt-5 pb-6">
                     {selectedFile ? (
                       <>
-                        <Upload className="w-8 h-8 text-blue-500 mb-2" />
-                        <p className="text-sm font-medium text-blue-600">{selectedFile.name}</p>
-                        <p className="text-xs text-gray-500">
+                        <Upload className="w-7 h-7 text-[#2957A4] mb-2" aria-hidden="true" />
+                        <p className="text-xs font-semibold text-[#2957A4]">{selectedFile.name}</p>
+                        <p className="text-[11px] text-[#475569]">
                           {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                         </p>
                       </>
                     ) : (
                       <>
-                        <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                        <p className="text-sm text-gray-500">
-                          <span className="font-medium">Click to upload</span> or drag and drop
+                        <Upload className="w-7 h-7 text-[#475569] mb-2" aria-hidden="true" />
+                        <p className="text-xs text-[#201E1E]">
+                          <span className="font-semibold text-[#2957A4]">Click to upload</span> or drag and drop
                         </p>
-                        <p className="text-xs text-gray-500">PDF, DOC, DOCX, XLS, XLSX (max. 10MB)</p>
+                        <p className="text-[11px] text-[#475569] mt-0.5">PDF, DOC, DOCX, XLS, XLSX (max. 10MB)</p>
                       </>
                     )}
                   </div>
@@ -259,18 +263,20 @@ export function UploadButton({ activeTab, onRefresh }: UploadButtonProps) {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end space-x-2 pt-4">
+            <div className="flex justify-end space-x-2 pt-4 border-t border-[#E2E8F0]">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
                 disabled={loading}
+                className="h-9 text-xs border-[#E2E8F0] text-[#201E1E]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={!selectedFile || !formData.courseCode || !formData.semester || loading}
+                className="h-9 text-xs bg-[#2957A4] hover:bg-[#1E407A] text-white"
               >
                 {loading ? 'Uploading...' : 'Upload Document'}
               </Button>

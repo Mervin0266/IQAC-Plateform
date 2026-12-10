@@ -367,7 +367,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
 
               <Button
                 onClick={handleOpenCreate}
-                className="bg-[#2F4692] hover:bg-[#243A7A] text-white text-xs font-semibold h-9 rounded-xl shadow-xs flex items-center gap-1.5"
+                className="bg-[#2855B9] hover:bg-[#204494] text-white text-xs font-semibold h-9 rounded-xl shadow-xs flex items-center gap-1.5"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Add User Account</span>
@@ -455,7 +455,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
               <select
                 value={roleFilter}
                 onChange={e => setRoleFilter(e.target.value)}
-                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2f4692]"
+                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
               >
                 <option value="all">All Roles</option>
                 <option value="admin">Admin</option>
@@ -469,7 +469,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
               <select
                 value={deptFilter}
                 onChange={e => setDeptFilter(e.target.value)}
-                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2f4692]"
+                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
               >
                 <option value="all">All Departments</option>
                 {DEPARTMENTS.map(d => (
@@ -481,7 +481,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
-                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2f4692]"
+                className="h-9 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
               >
                 <option value="all">All Statuses</option>
                 <option value="active">Active Accounts</option>
@@ -506,7 +506,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
                 onClick={() => setViewMode('table')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   viewMode === 'table'
-                    ? 'bg-white text-[#2f4692] shadow-sm'
+                    ? 'bg-white text-[#2855B9] shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -518,7 +518,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
                 onClick={() => setViewMode('cards')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   viewMode === 'cards'
-                    ? 'bg-white text-[#2f4692] shadow-sm'
+                    ? 'bg-white text-[#2855B9] shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -530,7 +530,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
                 onClick={() => setViewMode('analytics')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   viewMode === 'analytics'
-                    ? 'bg-white text-[#2f4692] shadow-sm'
+                    ? 'bg-white text-[#2855B9] shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -546,7 +546,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
               <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-slate-700">Displaying Users:</span>
-                  <span className="text-xs font-black text-[#2f4692] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+                  <span className="text-xs font-black text-[#2855B9] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
                     {filteredUsers.length} of {users.length}
                   </span>
                 </div>
@@ -569,7 +569,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
                     {loading ? (
                       <tr>
                         <td colSpan={6} className="py-12 text-center text-slate-400">
-                          <RefreshCw className="w-6 h-6 mx-auto mb-2 animate-spin text-[#2f4692]" />
+                          <RefreshCw className="w-6 h-6 mx-auto mb-2 animate-spin text-[#2855B9]" />
                           <p className="font-semibold text-sm">Loading user accounts...</p>
                         </td>
                       </tr>
@@ -586,7 +586,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
                         return (
                           <tr key={item.id} className="hover:bg-slate-50/80 transition-colors group">
                             <td className="py-3 px-4">
-                              <p className="font-semibold text-slate-900 group-hover:text-[#2F4692] transition-colors">
+                              <p className="font-semibold text-slate-900 group-hover:text-[#2855B9] transition-colors">
                                 {item.name}
                               </p>
                               <p className="text-[11px] text-slate-500 font-mono">{item.email}</p>
@@ -780,7 +780,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
                     <h3 className="text-sm font-bold text-slate-900">RBAC Role Distribution</h3>
                     <p className="text-xs text-slate-400">Platform account tier allocation</p>
                   </div>
-                  <ShieldCheck className="w-5 h-5 text-[#2f4692]" />
+                  <ShieldCheck className="w-5 h-5 text-[#2855B9]" />
                 </div>
 
                 <div className="space-y-3">
@@ -849,7 +849,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
         <DialogContent className="max-w-md rounded-3xl p-6">
           <DialogHeader>
             <DialogTitle className="text-lg font-black text-slate-900 flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-[#2f4692]" />
+              <UserPlus className="w-5 h-5 text-[#2855B9]" />
               {formMode === 'create' ? 'Create New User Account' : 'Edit User Profile'}
             </DialogTitle>
           </DialogHeader>
@@ -958,7 +958,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
                 id="isActive"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="w-4 h-4 rounded text-[#2f4692]"
+                className="w-4 h-4 rounded text-[#2855B9]"
               />
               <Label htmlFor="isActive" className="text-xs font-bold text-slate-700 cursor-pointer">
                 Account Active & Enabled
@@ -977,7 +977,7 @@ export function UserManagementPage({ onNavigate, currentPage = 'user-management'
               <Button
                 type="submit"
                 disabled={formLoading}
-                className="bg-[#2f4692] hover:bg-[#243a7a] text-white rounded-xl text-xs font-bold h-9"
+                className="bg-[#2855B9] hover:bg-[#204494] text-white rounded-xl text-xs font-bold h-9"
               >
                 {formLoading ? 'Saving...' : formMode === 'create' ? 'Create Account' : 'Save Changes'}
               </Button>

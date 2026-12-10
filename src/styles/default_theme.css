@@ -1,63 +1,75 @@
 /* KEEP_IN_SYNC(fullscreen/resources/figmake/shadcn/globals.css) */
 
 :root {
-  --font-size: 14px;
-  --background: #F5F7FB;
-  --foreground: #172B4D;
+  --font-size: 15px;
+  --iq-text-xs: 0.8rem;
+  --iq-text-sm: 0.9rem;
+  --iq-text-base: 1rem;
+  --iq-text-lg: 1.1333rem;
+  --iq-text-xl: 1.2667rem;
+  --iq-text-2xl: 1.5333rem;
+  --iq-text-3xl: 1.8667rem;
+  --iq-text-4xl: 2.2667rem;
+  --background: #F8FAFC;
+  --foreground: #201E1E;
   --card: #FFFFFF;
-  --card-foreground: #172B4D;
+  --card-foreground: #201E1E;
   --popover: #FFFFFF;
-  --popover-foreground: #172B4D;
-  --primary: #2855B9;
+  --popover-foreground: #201E1E;
+  --primary: #2957A4;
   --primary-foreground: #FFFFFF;
   --secondary: #F1F5F9;
-  --secondary-foreground: #172B4D;
+  --secondary-foreground: #201E1E;
   --muted: #F1F5F9;
   --muted-foreground: #475569;
-  --accent: #EAF1FD;
-  --accent-foreground: #2855B9;
+  --accent: #EAF0FA;
+  --accent-foreground: #2957A4;
   --destructive: #B42318;
   --destructive-foreground: #FFFFFF;
   --border: #E2E8F0;
-  --input: #E2E8F0;
+  --input: #CBD5E1;
   --input-background: #FFFFFF;
   --switch-background: #CBD5E1;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: #2855B9;
-  --chart-1: #2855B9;
-  --chart-2: #E8C84A;
+  --ring: #2957A4;
+  --chart-1: #2957A4;
+  --chart-2: #D2AE6D;
   --chart-3: #167447;
-  --chart-4: #6366F1;
-  --chart-5: #06B6D4;
+  --chart-4: #4F46E5;
+  --chart-5: #0891B2;
   --radius: 0.5rem;
   --sidebar: #1C355B;
   --sidebar-foreground: #F8FAFC;
-  --sidebar-primary: #2855B9;
+  --sidebar-primary: #2957A4;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #294768;
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #2855B9;
+  --sidebar-ring: #2957A4;
 
-  /* Christ University Institutional Specific Tokens (Visual Refresh 3.0) */
+  /* CHRIST (Deemed to be University) Official Institutional Tokens */
   --christ-navy: #1C355B;
   --christ-navy-mid: #294768;
   --christ-navy-light: #375A84;
-  --christ-blue: #2855B9;
-  --christ-blue-hover: #204494;
-  --christ-blue-subtle: #EAF1FD;
-  --christ-gold: #E8C84A;
-  --christ-gold-hover: #D8B739;
-  --christ-gold-subtle: #FEF9C3;
+  --christ-blue: #2957A4;
+  --christ-blue-hover: #1F4482;
+  --christ-blue-subtle: #EAF0FA;
+  --christ-gold: #D2AE6D;
+  --christ-gold-hover: #B89352;
+  --christ-gold-subtle: #FBF6EB;
+  --christ-gold-ink: #5C4518;
+  --christ-charcoal: #201E1E;
 
   /* Semantic State Tokens */
   --success: #167447;
   --success-bg: #E8F5ED;
-  --warning: #9A6700;
+  --warning: #8A5C00;
   --warning-bg: #FFF4D8;
   --error: #B42318;
   --error-bg: #FEF2F2;
+  --info: #2957A4;
+  --info-bg: #EAF0FA;
 }
 
 .dark {
@@ -95,45 +107,4 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-input-background: var(--input-background);
-  --color-switch-background: var(--switch-background);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }

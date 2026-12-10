@@ -142,7 +142,7 @@ export function AdminOverviewTab({ token, onSelectTab }: AdminOverviewTabProps) 
                     <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
                   </div>
                   <p className="text-xs font-semibold text-slate-900">{item.title}</p>
-                  <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
                 </div>
               </button>
             );
@@ -171,11 +171,11 @@ export function AdminOverviewTab({ token, onSelectTab }: AdminOverviewTabProps) 
                 <div key={v.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
                   <div className="min-w-0">
                     <p className="font-medium text-slate-900 truncate">{v.entityName}</p>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-xs text-slate-500 truncate">
                       v{v.versionNumber} • {v.adminIdentity}
                     </p>
                   </div>
-                  <Badge variant="outline" className="text-[10px] shrink-0 bg-slate-50">
+                  <Badge variant="outline" className="text-[11px] shrink-0 bg-slate-50">
                     {v.entityType}
                   </Badge>
                 </div>
@@ -203,11 +203,11 @@ export function AdminOverviewTab({ token, onSelectTab }: AdminOverviewTabProps) 
                 <div key={log.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
                   <div className="min-w-0">
                     <p className="font-medium text-slate-900 truncate">{log.achievementTitle || log.action}</p>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-xs text-slate-500 truncate">
                       {log.adminIdentity || log.userName} • {new Date(log.createdAt).toLocaleString('en-IN')}
                     </p>
                   </div>
-                  <Badge className="text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                  <Badge className="text-[11px] bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
                     <CheckCircle2 className="w-3 h-3 mr-1" />
                     {log.result || 'Success'}
                   </Badge>

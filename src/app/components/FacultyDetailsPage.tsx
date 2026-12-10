@@ -71,73 +71,11 @@ interface FacultyDetailsPageProps {
   onNavigate: (page: string) => void;
 }
 
-export function normalizeDepartmentName(dept?: string): string {
-  if (!dept) return 'Unassigned';
-  const clean = dept.trim().replace(/\s+/g, ' ');
-  const upper = clean.toUpperCase();
-
-  if (upper.includes('ARCHITECTURE') || upper.includes('SOA') || upper.includes('B.ARCH') || upper.includes('M.ARCH') || upper.includes('ARCH')) return 'School of Architecture';
-  if (upper.includes('CIVIL')) return 'Civil Engineering';
-  if (upper.includes('COMPUTER SCIENCE') || upper.includes('CSE')) return 'Computer Science and Engineering';
-  if (upper.includes('AI AND DATA') || upper.includes('ARTIFICIAL INTELLIGENCE') || upper.includes('DATA SCIENCE') || upper.includes('ADSE')) return 'AI and Data Science Engineering';
-  if (upper.includes('ELECTRICAL') || upper.includes('EEE')) return 'Electrical and Electronics Engineering';
-  if (upper.includes('ELECTRONICS') || upper.includes('COMMUNICATION') || upper.includes('ECE')) return 'Electronics and Communication Engineering';
-  if (upper.includes('MECHANICAL') || upper.includes('AUTOMOBILE') || upper.includes('MECH')) return 'Mechanical and Automobile Engineering';
-  if (upper.includes('SCIENCE') && upper.includes('HUMANITIES')) return 'Sciences and Humanities (Engineering)';
-
-  return clean
-    .toLowerCase()
-    .split(' ')
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
-
-export function normalizeDesignationName(desig?: string): string {
-  if (!desig) return 'Assistant Professor';
-  const clean = desig.trim().replace(/\s+/g, ' ');
-  const upper = clean.toUpperCase();
-
-  if (upper.includes('HEAD OF DEPARTMENT') || upper.includes('HOD') || upper.includes('HEAD')) return 'Head of Department';
-  if (upper.includes('ASSOCIATE PROFESSOR') || upper.includes('ASSOC')) return 'Associate Professor';
-  if (upper.includes('ASSISTANT PROFESSOR') || upper.includes('ASST')) return 'Assistant Professor';
-  if (upper.includes('PROFESSOR OF PRACTICE')) return 'Professor of Practice';
-  if (upper.includes('ADJUNCT')) return 'Adjunct Faculty';
-  if (upper.includes('GUEST')) return 'Guest Faculty';
-  if (upper.includes('PROFESSOR') || upper.includes('PROF')) return 'Professor';
-  if (upper.includes('DEAN')) return 'Dean';
-
-  return clean
-    .toLowerCase()
-    .split(' ')
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
-
-export function normalizeAcademicYear(year?: string): string {
-  if (!year) return '';
-  const clean = year
-    .trim()
-    .replace(/^ay[\s:.-]*/i, '')
-    .replace(/[–—]/g, '-')
-    .replace(/\s+/g, '');
-  // Match range e.g. 2024-2025 or 2024-25 or 2024/2025
-  const matchRange = clean.match(/^(\d{4})[-/](\d{2,4})$/);
-  if (matchRange) {
-    const start = matchRange[1];
-    let end = matchRange[2];
-    if (end.length === 2) {
-      end = start.slice(0, 2) + end;
-    }
-    return `${start}-${end}`;
-  }
-  // If single 4-digit year like 2027
-  const matchSingle = clean.match(/^(\d{4})$/);
-  if (matchSingle) {
-    const y = parseInt(matchSingle[1], 10);
-    return `${y - 1}-${y}`;
-  }
-  return clean;
-}
+export {
+  normalizeDepartmentName,
+  normalizeDesignationName,
+  normalizeAcademicYear,
+} from '../utils/facultyNormalizers';
 
 export interface Qualifications {
   ug: string;
@@ -1104,18 +1042,18 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
                 <button
                   type="button"
                   onClick={() => setIsBulkUploadOpen(true)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-[#2957A4] bg-[#EEF3FB]/50 border border-[#2957A4]/30 hover:bg-[#EEF3FB] rounded-lg transition-colors shadow-xs"
                 >
-                  <Upload className="w-3.5 h-3.5 text-blue-600" />
+                  <Upload className="w-3.5 h-3.5 text-[#2957A4]" aria-hidden="true" />
                   <span>Bulk Upload</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => { resetForm(); setIsAddModalOpen(true); }}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-white bg-[#2957A4] hover:bg-[#1E407A] rounded-lg transition-colors shadow-xs"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Add Faculty</span>
                 </button>
               </>
@@ -1125,7 +1063,7 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
       />
 
       {/* 2. 5 Unified Institutional KPI Metric Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-5 gap-4">
         <StatCard
           title="Faculty Details"
           value={stats.total.toLocaleString()}
@@ -1179,43 +1117,46 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
         totalResults={totalCount}
         resultLabel={`faculty records (AY ${academicYearFilter})`}
         actions={
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
+          <div className="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0]" role="group" aria-label="Faculty view modes">
             <button
               type="button"
+              aria-pressed={viewMode === 'table'}
               onClick={() => setViewMode('table')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-colors ${
                 viewMode === 'table'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium'
+                  ? 'bg-white text-[#2957A4] shadow-xs border border-[#E2E8F0] font-semibold'
+                  : 'text-[#475569] hover:text-[#201E1E] hover:bg-white/60 font-medium'
               }`}
             >
-              <TableIcon className="w-3.5 h-3.5" />
+              <TableIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Matrix</span>
             </button>
 
             <button
               type="button"
+              aria-pressed={viewMode === 'cards'}
               onClick={() => setViewMode('cards')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-colors ${
                 viewMode === 'cards'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium'
+                  ? 'bg-white text-[#2957A4] shadow-xs border border-[#E2E8F0] font-semibold'
+                  : 'text-[#475569] hover:text-[#201E1E] hover:bg-white/60 font-medium'
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Profiles</span>
             </button>
 
             <button
               type="button"
+              aria-pressed={viewMode === 'analytics'}
               onClick={() => setViewMode('analytics')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-colors ${
                 viewMode === 'analytics'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium'
+                  ? 'bg-white text-[#2957A4] shadow-xs border border-[#E2E8F0] font-semibold'
+                  : 'text-[#475569] hover:text-[#201E1E] hover:bg-white/60 font-medium'
               }`}
             >
-              <BarChart3 className="w-3.5 h-3.5" />
+              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Analytics</span>
             </button>
           </div>
@@ -1223,9 +1164,10 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
       >
         {/* AY Filter */}
         <select
+          aria-label="Filter by Academic Year"
           value={academicYearFilter}
           onChange={e => setAcademicYearFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="All">All Academic Years</option>
           {availableAcademicYears.map(yr => (
@@ -1235,9 +1177,10 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
 
         {/* Dept Filter */}
         <select
+          aria-label="Filter by Department"
           value={departmentFilter}
           onChange={e => setDepartmentFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[200px]"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4] max-w-[200px]"
         >
           <option value="All">All Departments</option>
           {departmentsList.map((d, i) => (
@@ -1245,11 +1188,12 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
           ))}
         </select>
 
-        {/* Designation Filter (Phases 6 & 7: Professor, Associate Professor, Assistant Professor, Adjunct Faculty) */}
+        {/* Designation Filter */}
         <select
+          aria-label="Filter by Designation"
           value={designationFilter}
           onChange={e => setDesignationFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="All">All Designations</option>
           {filterDesignationsList.map((d, i) => (
@@ -1257,11 +1201,12 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
           ))}
         </select>
 
-        {/* Gender Filter (Phase 5: All Genders, Male, Female, Other) */}
+        {/* Gender Filter */}
         <select
+          aria-label="Filter by Gender"
           value={genderFilter}
           onChange={e => setGenderFilter(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="All">All Genders</option>
           <option value="Male">Male</option>
@@ -1271,9 +1216,10 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
 
         {/* Sort By */}
         <select
+          aria-label="Sort faculty records"
           value={sortBy}
           onChange={e => setSortBy(e.target.value)}
-          className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="h-9 px-3 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
         >
           <option value="name-asc">Sort: Name (A-Z)</option>
           <option value="name-desc">Sort: Name (Z-A)</option>
@@ -1284,15 +1230,15 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
 
           {/* View Mode 1: Table Matrix */}
           {viewMode === 'table' && (
-            <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
-              <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC]">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-700">Displaying Records:</span>
-                  <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200/80">
+                  <span className="text-xs font-semibold text-[#201E1E]">Displaying Records:</span>
+                  <span className="text-xs font-semibold text-[#2957A4] bg-[#EEF3FB] px-2 py-0.5 rounded border border-[#2957A4]/20 tabular-nums">
                     {facultyList.length} of {totalCount.toLocaleString()}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400">Click actions to inspect or modify faculty credentials</p>
+                <p className="text-[11px] text-[#475569]">Click actions to inspect or modify faculty credentials</p>
               </div>
 
               <div
@@ -1300,23 +1246,23 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
                 className={`overflow-x-auto ${isFacultyTableVirtual ? 'max-h-[620px] overflow-y-auto' : ''}`}
               >
                 <table className="w-full text-left border-collapse">
-                  <thead className={isFacultyTableVirtual ? 'sticky top-0 z-10 bg-slate-50/95 backdrop-blur-xs shadow-[0_1px_0_#E2E8F0]' : ''}>
-                    <tr className="bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                      <th className="py-3 px-4 font-mono w-28">Emp ID</th>
-                      <th className="py-3 px-4">Faculty Member</th>
-                      <th className="py-3 px-4">Department</th>
-                      <th className="py-3 px-4">Designation</th>
-                      <th className="py-3 px-4">Highest Qual.</th>
-                      <th className="py-3 px-4 text-center">AY</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+                  <thead className={isFacultyTableVirtual ? 'sticky top-0 z-10 bg-[#F8FAFC]/95 backdrop-blur-xs shadow-[0_1px_0_#E2E8F0]' : ''}>
+                    <tr className="bg-[#F8FAFC] text-xs font-semibold text-[#475569] uppercase tracking-wider border-b border-[#E2E8F0]">
+                      <th scope="col" className="py-3 px-4 font-mono w-28">Emp ID</th>
+                      <th scope="col" className="py-3 px-4">Faculty Member</th>
+                      <th scope="col" className="py-3 px-4">Department</th>
+                      <th scope="col" className="py-3 px-4">Designation</th>
+                      <th scope="col" className="py-3 px-4">Highest Qual.</th>
+                      <th scope="col" className="py-3 px-4 text-center">AY</th>
+                      <th scope="col" className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                  <tbody className="divide-y divide-[#E2E8F0]/80 text-xs text-[#201E1E]">
                     {filteredFaculty.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-12 text-center text-slate-400">
-                          <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                          <p className="font-semibold text-sm">No faculty records found</p>
+                        <td colSpan={7} className="py-12 text-center text-[#475569]">
+                          <Users className="w-8 h-8 mx-auto mb-2 text-[#475569]" aria-hidden="true" />
+                          <p className="font-semibold text-sm text-[#201E1E]">No faculty records found</p>
                           <p className="text-xs mt-0.5">Try clearing filters or uploading data</p>
                         </td>
                       </tr>
@@ -1344,7 +1290,7 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
 
                           return (
                             <tr key={fac.employeeId || fac.id || idx} className="hover:bg-slate-50/80 transition-colors group">
-                              <td className="py-3 px-4 font-mono text-[11px] text-slate-700 font-semibold whitespace-nowrap">
+                              <td className="py-3 px-4 font-mono text-xs text-slate-700 font-semibold whitespace-nowrap">
                                 {fac.employeeId || '—'}
                               </td>
 
@@ -1354,27 +1300,27 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
                                     {fac.name}
                                   </p>
                                   {fac.email && (
-                                    <p className="text-[11px] text-slate-500 font-mono mt-0.5">{fac.email}</p>
+                                    <p className="text-xs text-slate-500 font-mono mt-0.5">{fac.email}</p>
                                   )}
                                 </div>
                               </td>
 
                               <td className="py-3 px-4">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/60 max-w-[260px] truncate">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/60 max-w-[260px] truncate">
                                   <Building2 className="w-3 h-3 text-slate-400 flex-shrink-0" />
                                   <span className="truncate">{fac.department}</span>
                                 </span>
                               </td>
 
                               <td className="py-3 px-4">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200/80">
+                                <span className="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200/80">
                                   {fac.designation}
                                 </span>
                               </td>
 
                               <td className="py-3 px-4">
                                 {fac.highestQualification ? (
-                                  <span className="inline-flex items-center gap-1 font-medium text-[11px] text-slate-800">
+                                  <span className="inline-flex items-center gap-1 font-medium text-xs text-slate-800">
                                     {fac.highestQualification}
                                   </span>
                                 ) : (
@@ -1383,7 +1329,7 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
                               </td>
 
                               <td className="py-3 px-4 text-center">
-                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono">
+                                <span className="inline-block whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono">
                                   {fac.academicYear || '2024-25'}
                                 </span>
                               </td>
@@ -1771,25 +1717,25 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
                 <div className="sticky top-0 z-10 bg-white border-b border-[#E2E8F0] px-5 sm:px-6 py-4 sm:py-5 shadow-2xs">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-11 h-11 rounded-xl bg-[#2855B9]/10 text-[#2855B9] flex items-center justify-center shrink-0 border border-[#2855B9]/15">
+                      <div className="w-11 h-11 rounded-xl bg-[#EEF3FB] text-[#2957A4] flex items-center justify-center shrink-0 border border-[#2957A4]/20">
                         <User className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
                         <h2
                           id="faculty-drawer-title"
-                          className="text-base sm:text-lg font-bold text-[#172B4D] truncate leading-tight"
+                          className="text-base sm:text-lg font-bold text-[#201E1E] truncate leading-tight"
                         >
                           {viewingFaculty.name || 'Faculty Profile'}
                         </h2>
                         <p className="text-xs text-[#475569] font-mono mt-0.5">
-                          Employee ID: <span className="font-semibold text-slate-800">{viewingFaculty.employeeId || '—'}</span>
+                          Employee ID: <span className="font-semibold text-[#201E1E]">{viewingFaculty.employeeId || '—'}</span>
                         </p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setViewingFaculty(null)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#2855B9]"
+                      className="p-1.5 rounded-lg text-[#475569] hover:text-[#201E1E] hover:bg-[#F8FAFC] transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]"
                       aria-label="Close drawer"
                     >
                       <X className="w-5 h-5" />
@@ -1797,8 +1743,8 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
                   </div>
 
                   {/* Badges Row */}
-                  <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-slate-100">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#2855B9]/10 text-[#2855B9] border border-[#2855B9]/20">
+                  <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-[#E2E8F0]">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EEF3FB] text-[#2957A4] border border-[#2957A4]/20">
                       {viewingFaculty.designation || 'Assistant Professor'}
                     </span>
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
@@ -2153,13 +2099,13 @@ export function FacultyDetailsPage({ onNavigate }: FacultyDetailsPageProps) {
 
                     {/* Consolidated Bibliometric & Scopus Research Summary (Part H) */}
                     {(activeContribTab === 'publications' || activeContribTab === 'citations') && contributionsData?.summary?.portfolioMetrics && (
-                      <div className="mb-4 p-3.5 rounded-xl bg-gradient-to-r from-blue-50/70 via-indigo-50/50 to-amber-50/50 border border-blue-100/80">
-                        <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-blue-100/60">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E3A8A]">
-                            <Sparkles className="w-4 h-4 text-amber-500" />
-                            <span>Scopus Research & Citation Portfolio Summary</span>
+                      <div className="mb-4 p-3.5 rounded-xl bg-[#EEF3FB]/60 border border-[#2957A4]/20">
+                        <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[#2957A4]/15">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#2957A4]">
+                            <Sparkles className="w-4 h-4 text-[#D2AE6D]" aria-hidden="true" />
+                            <span>Scopus Research &amp; Citation Portfolio Summary</span>
                           </div>
-                          <span className="text-[10px] text-slate-500 font-medium bg-white/80 px-2 py-0.5 rounded-full border border-blue-200/50">
+                          <span className="text-[10px] text-[#475569] font-medium bg-white px-2 py-0.5 rounded-full border border-[#E2E8F0]">
                             Weekly Auto-Refreshed via Elsevier API
                           </span>
                         </div>

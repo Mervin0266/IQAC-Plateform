@@ -23,16 +23,14 @@ import {
   TrendingUp,
   Table as TableIcon,
   Save,
-  Download,
   Check,
-  Plus,
   Layers,
   Palette,
-  Eye,
-  Sliders,
-  AlertCircle
+  Info,
+  Sliders
 } from 'lucide-react';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../ui/dialog';
 
@@ -42,13 +40,13 @@ interface AnalysisBuilderViewProps {
 }
 
 const DOMAINS = [
-  { id: 'research', label: 'Research & Innovation', color: '#8055CB' },
-  { id: 'faculty', label: 'Teaching Faculty', color: '#0D9488' },
-  { id: 'students', label: 'Student Analytics', color: '#3168D9' },
-  { id: 'placements', label: 'Placements & Internships', color: '#E58A24' },
-  { id: 'diversity', label: 'Diversity & Inclusion', color: '#9B59B6' },
-  { id: 'achievements', label: 'Achievements & Outreach', color: '#EC4899' },
-  { id: 'governance', label: 'Data Quality & Governance', color: '#10B981' }
+  { id: 'research', label: 'Research & Innovation', color: '#6D28D9' },
+  { id: 'faculty', label: 'Teaching Faculty', color: '#047857' },
+  { id: 'students', label: 'Student Analytics', color: '#2957A4' },
+  { id: 'placements', label: 'Placements & Internships', color: '#B45309' },
+  { id: 'diversity', label: 'Diversity & Inclusion', color: '#0284C7' },
+  { id: 'achievements', label: 'Achievements & Outreach', color: '#9D174D' },
+  { id: 'governance', label: 'Data Quality & Governance', color: '#0F766E' }
 ];
 
 const METRICS: Record<string, Array<{ id: string; name: string; unit: string }>> = {
@@ -93,14 +91,14 @@ const CHART_TYPES = [
   { id: 'area', label: 'Area Chart', icon: Layers },
   { id: 'donut', label: 'Donut Chart', icon: PieIcon },
   { id: 'table', label: 'Data Table', icon: TableIcon }
-];
+] as const;
 
 const COLOR_THEMES = [
-  { id: 'christ', name: 'CHRIST Blue', primary: '#2855B9', accent: '#0F766E' },
-  { id: 'teal', name: 'Emerald Teal', primary: '#0D9488', accent: '#0284C7' },
-  { id: 'purple', name: 'Imperial Violet', primary: '#7C3AED', accent: '#EC4899' },
-  { id: 'amber', name: 'Academic Amber', primary: '#D97706', accent: '#E11D48' }
-];
+  { id: 'christ', name: 'CHRIST Blue', primary: '#2957A4', accent: '#D2AE6D' },
+  { id: 'teal', name: 'Emerald Teal', primary: '#047857', accent: '#0284C7' },
+  { id: 'purple', name: 'Imperial Violet', primary: '#6D28D9', accent: '#2957A4' },
+  { id: 'amber', name: 'Academic Amber', primary: '#B45309', accent: '#2957A4' }
+] as const;
 
 export function AnalysisBuilderView({
   onSaveWidget,
@@ -120,9 +118,9 @@ export function AnalysisBuilderView({
   const availableMetrics = METRICS[selectedDomain] || [];
 
   // Active theme colors
-  const activeTheme = COLOR_THEMES.find(t => t.id === colorTheme) || COLOR_THEMES[0];
+  const activeTheme = COLOR_THEMES.find((t) => t.id === colorTheme) || COLOR_THEMES[0];
 
-  // Dynamic preview mock data
+  // Dynamic preview reference dataset
   const previewData = useMemo(() => {
     if (dimension === 'department') {
       return [
@@ -149,8 +147,12 @@ export function AnalysisBuilderView({
     ];
   }, [dimension, selectedMetric]);
 
-  const currentMetricObj = availableMetrics.find(m => m.id === selectedMetric) || availableMetrics[0];
-  const chartTitle = customTitle.trim() || `${currentMetricObj?.name || 'Analysis'} by ${dimension === 'department' ? 'Department' : dimension === 'year' ? 'Academic Year' : 'Academic Level'}`;
+  const currentDomainObj = DOMAINS.find((d) => d.id === selectedDomain) || DOMAINS[0];
+  const currentMetricObj = availableMetrics.find((m) => m.id === selectedMetric) || availableMetrics[0];
+  const currentChartObj = CHART_TYPES.find((c) => c.id === chartType) || CHART_TYPES[0];
+  const dimensionLabel =
+    dimension === 'department' ? 'Department' : dimension === 'year' ? 'Academic Year' : 'Academic Level';
+  const chartTitle = customTitle.trim() || `${currentMetricObj?.name || 'Analysis'} by ${dimensionLabel}`;
 
   const handleSaveToDashboard = () => {
     if (onSaveWidget) {
@@ -173,311 +175,473 @@ export function AnalysisBuilderView({
 
   return (
     <div className="space-y-6">
-      {/* Builder Configuration Panel */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div className="flex items-center space-x-2">
-            <Sparkles className="w-4 h-4 text-blue-600" />
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-              Interactive Custom Analysis Builder
-            </h3>
-            <Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">
-              Drag & Drop Ready
-            </Badge>
+      {/* Studio Workspace Header & 5-Step Progress Rail */}
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-lg bg-[#EEF3FB] flex items-center justify-center shrink-0 mt-0.5">
+              <Sparkles className="w-4 h-4 text-[#2957A4]" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-semibold text-[#201E1E]">
+                  Interactive Custom Analysis Builder
+                </h3>
+                <Badge
+                  variant="outline"
+                  className="text-xs font-medium bg-[#EEF3FB] text-[#2957A4] border-[#2957A4]/25"
+                >
+                  Visual Widget Designer
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="text-xs font-medium bg-[#FFF4D8] text-[#5C4518] border-[#D2AE6D]/70"
+                >
+                  Sample Reference Preview
+                </Badge>
+              </div>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Configure institutional domain, target metric, grouping dimension, chart type, and visual palette across 5 structured steps
+              </p>
+            </div>
           </div>
-          <button
+
+          <Button
             type="button"
             onClick={() => setIsSaveModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-colors self-start sm:self-auto"
+            className="h-9 px-3.5 text-xs font-semibold text-white bg-[#2957A4] hover:bg-[#1E407A] shadow-xs self-start sm:self-auto shrink-0"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save to My Dashboards</span>
-          </button>
+            <Save className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+            Save to My Dashboards
+          </Button>
         </div>
 
-        {/* 5-Step Config Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-          {/* Step 1: Domain */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-              1. Institutional Domain
-            </label>
-            <Select
-              value={selectedDomain}
-              onValueChange={v => {
-                setSelectedDomain(v);
-                const first = METRICS[v]?.[0]?.id || 'pubs';
-                setSelectedMetric(first);
-              }}
+        {/* Visual 5-Step Summary Track */}
+        <ol
+          aria-label="Five-step widget configuration progress"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-3 border-t border-[#E2E8F0]"
+        >
+          {[
+            { step: 1, title: '1. Institutional Domain', value: currentDomainObj.label },
+            { step: 2, title: '2. Target Metric', value: currentMetricObj?.name || 'Select Metric' },
+            { step: 3, title: '3. Group By (Dimension)', value: dimensionLabel },
+            { step: 4, title: '4. Visualization', value: currentChartObj.label },
+            { step: 5, title: '5. Palette Theme', value: activeTheme.name }
+          ].map((item) => (
+            <li
+              key={item.step}
+              className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-start gap-2.5 min-w-0"
             >
-              <SelectTrigger className="h-8 text-xs bg-slate-50 border border-slate-200">
-                <SelectValue placeholder="Domain" />
-              </SelectTrigger>
-              <SelectContent>
-                {DOMAINS.map(d => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Step 2: Metric */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-              2. Target Metric
-            </label>
-            <Select value={selectedMetric} onValueChange={setSelectedMetric}>
-              <SelectTrigger className="h-8 text-xs bg-slate-50 border border-slate-200">
-                <SelectValue placeholder="Metric" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableMetrics.map(m => (
-                  <SelectItem key={m.id} value={m.id}>
-                    {m.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Step 3: Dimension */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-              3. Group By (Dimension)
-            </label>
-            <Select value={dimension} onValueChange={setDimension}>
-              <SelectTrigger className="h-8 text-xs bg-slate-50 border border-slate-200">
-                <SelectValue placeholder="Dimension" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="department">Academic Department</SelectItem>
-                <SelectItem value="year">Academic Year (Multi-Year)</SelectItem>
-                <SelectItem value="level">Academic Program Level</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Step 4: Chart Type */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-              4. Visualization
-            </label>
-            <Select value={chartType} onValueChange={setChartType}>
-              <SelectTrigger className="h-8 text-xs bg-slate-50 border border-slate-200">
-                <SelectValue placeholder="Chart Type" />
-              </SelectTrigger>
-              <SelectContent>
-                {CHART_TYPES.map(c => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Step 5: Color Theme */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-              5. Palette Theme
-            </label>
-            <Select value={colorTheme} onValueChange={setColorTheme}>
-              <SelectTrigger className="h-8 text-xs bg-slate-50 border border-slate-200">
-                <SelectValue placeholder="Color Theme" />
-              </SelectTrigger>
-              <SelectContent>
-                {COLOR_THEMES.map(t => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        {/* Custom Title Input */}
-        <div>
-          <label className="block text-[11px] font-medium text-slate-600 mb-1">
-            Custom Visualization Title (Optional)
-          </label>
-          <input
-            type="text"
-            value={customTitle}
-            onChange={e => setCustomTitle(e.target.value)}
-            placeholder={`e.g. ${chartTitle}`}
-            className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
-          />
-        </div>
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#2957A4] text-white text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                {item.step}
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#475569] truncate">{item.title}</p>
+                <p className="text-xs font-semibold text-[#201E1E] truncate">{item.value}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
 
-      {/* Live Interactive Visualization Preview */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-3">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <h4 className="text-xs font-bold text-slate-800">{chartTitle}</h4>
-            <span className="text-[11px] text-slate-500">
-              Interactive preview rendered from active database parameters
+      {/* Main Two-Pane Studio: Configuration Workbench (Left) + Visual Preview Canvas (Right) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* Left Pane: 5-Step Configuration Controls */}
+        <div className="xl:col-span-5 bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-5">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+            <div className="flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-[#2957A4]" aria-hidden="true" />
+              <h4 className="text-sm font-semibold text-[#201E1E]">Widget Configuration</h4>
+            </div>
+            <span className="text-xs font-medium text-[#475569]">5 Steps</span>
+          </div>
+
+          <div className="space-y-4">
+            {/* Step 1: Institutional Domain */}
+            <div>
+              <label htmlFor="builder-domain" className="block text-xs font-semibold text-[#201E1E] mb-1.5">
+                1. Institutional Domain
+              </label>
+              <Select
+                value={selectedDomain}
+                onValueChange={(v) => {
+                  setSelectedDomain(v);
+                  const first = METRICS[v]?.[0]?.id || 'pubs';
+                  setSelectedMetric(first);
+                }}
+              >
+                <SelectTrigger
+                  id="builder-domain"
+                  aria-label="1. Institutional Domain"
+                  className="h-9 text-xs bg-white border border-[#E2E8F0] text-[#201E1E]"
+                >
+                  <SelectValue placeholder="Domain" />
+                </SelectTrigger>
+                <SelectContent>
+                  {DOMAINS.map((d) => (
+                    <SelectItem key={d.id} value={d.id}>
+                      {d.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Step 2: Target Metric */}
+            <div>
+              <label htmlFor="builder-metric" className="block text-xs font-semibold text-[#201E1E] mb-1.5">
+                2. Target Metric
+              </label>
+              <Select value={selectedMetric} onValueChange={setSelectedMetric}>
+                <SelectTrigger
+                  id="builder-metric"
+                  aria-label="2. Target Metric"
+                  className="h-9 text-xs bg-white border border-[#E2E8F0] text-[#201E1E]"
+                >
+                  <SelectValue placeholder="Metric" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableMetrics.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Step 3: Group By (Dimension) */}
+            <div>
+              <label htmlFor="builder-dimension" className="block text-xs font-semibold text-[#201E1E] mb-1.5">
+                3. Group By (Dimension)
+              </label>
+              <Select value={dimension} onValueChange={setDimension}>
+                <SelectTrigger
+                  id="builder-dimension"
+                  aria-label="3. Group By (Dimension)"
+                  className="h-9 text-xs bg-white border border-[#E2E8F0] text-[#201E1E]"
+                >
+                  <SelectValue placeholder="Dimension" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="department">Academic Department</SelectItem>
+                  <SelectItem value="year">Academic Year (Multi-Year)</SelectItem>
+                  <SelectItem value="level">Academic Program Level</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Step 4: Visualization */}
+            <div>
+              <span className="block text-xs font-semibold text-[#201E1E] mb-1.5">
+                4. Visualization
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" role="group" aria-label="4. Visualization">
+                {CHART_TYPES.map((c) => {
+                  const Icon = c.icon;
+                  const isActive = chartType === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setChartType(c.id)}
+                      className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs border transition-colors text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2957A4]/30 ${
+                        isActive
+                          ? 'bg-[#EEF3FB] border-[#2957A4] text-[#2957A4] font-semibold'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:bg-white hover:text-[#201E1E] font-medium'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{c.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Step 5: Palette Theme & Custom Title */}
+            <div>
+              <span className="block text-xs font-semibold text-[#201E1E] mb-1.5">
+                5. Palette Theme
+              </span>
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label="5. Palette Theme">
+                {COLOR_THEMES.map((t) => {
+                  const isActive = colorTheme === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setColorTheme(t.id)}
+                      className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs border transition-colors text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2957A4]/30 ${
+                        isActive
+                          ? 'bg-[#EEF3FB] border-[#2957A4] text-[#201E1E] font-semibold'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:bg-white hover:text-[#201E1E] font-medium'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
+                        <span className="w-3 h-3 rounded-full" style={{ backgroundColor: t.primary }} />
+                        <span className="w-3 h-3 rounded-full -ml-1 border border-white" style={{ backgroundColor: t.accent }} />
+                      </span>
+                      <span className="truncate">{t.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Custom Visualization Title */}
+            <div>
+              <label htmlFor="builder-custom-title" className="block text-xs font-semibold text-[#201E1E] mb-1.5">
+                Custom Visualization Title (Optional)
+              </label>
+              <input
+                id="builder-custom-title"
+                type="text"
+                value={customTitle}
+                onChange={(e) => setCustomTitle(e.target.value)}
+                placeholder={`e.g. ${chartTitle}`}
+                className="w-full h-9 text-xs bg-white border border-[#E2E8F0] rounded-lg px-3 text-[#201E1E] placeholder-[#475569]/70 focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Right Pane: Interactive Widget Preview Canvas */}
+        <figure
+          aria-label={`Analysis builder preview: ${chartTitle}`}
+          className="xl:col-span-7 bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+            <div className="min-w-0">
+              <h4 className="text-sm font-semibold text-[#201E1E] leading-snug">{chartTitle}</h4>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Interactive reference preview shaped by selected dimension ({dimensionLabel}) and unit ({currentMetricObj?.unit || 'count'})
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Badge
+                variant="outline"
+                className="text-xs bg-[#EEF3FB] text-[#2957A4] border-[#2957A4]/25"
+              >
+                <Palette className="w-3 h-3 mr-1" aria-hidden="true" />
+                {activeTheme.name}
+              </Badge>
+              <Badge
+                variant="outline"
+                className="text-xs bg-[#FFF4D8] text-[#5C4518] border-[#D2AE6D]/70"
+              >
+                Reference Preview
+              </Badge>
+            </div>
+          </div>
+
+          {/* Render Chart or Table by Visualization Selection */}
+          <div className="h-80 w-full min-w-0">
+            {chartType === 'bar' && (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={previewData} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <YAxis width={54} tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <Tooltip content={<TooltipComponent />} />
+                  <Bar
+                    dataKey="value"
+                    name={currentMetricObj?.name || 'Value'}
+                    fill={activeTheme.primary}
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+
+            {chartType === 'line' && (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={previewData} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <YAxis width={54} tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <Tooltip content={<TooltipComponent />} />
+                  <Line
+                    type="monotone"
+                    dataKey="value"
+                    name={currentMetricObj?.name || 'Value'}
+                    stroke={activeTheme.primary}
+                    strokeWidth={2.5}
+                    dot={{ r: 4, fill: activeTheme.primary }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+
+            {chartType === 'area' && (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={previewData} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <YAxis width={54} tick={{ fontSize: 12, fill: '#475569' }} tickLine={false} stroke="#CBD5E1" />
+                  <Tooltip content={<TooltipComponent />} />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    name={currentMetricObj?.name || 'Value'}
+                    stroke={activeTheme.primary}
+                    fill={activeTheme.primary}
+                    fillOpacity={0.18}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+
+            {chartType === 'donut' && (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={previewData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={84}
+                    innerRadius={52}
+                    paddingAngle={3}
+                  >
+                    {previewData.map((_, idx) => (
+                      <Cell
+                        key={`cell-${idx}`}
+                        fill={[activeTheme.primary, activeTheme.accent, '#047857', '#6D28D9', '#0284C7', '#475569'][idx % 6]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<TooltipComponent />} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+
+            {chartType === 'table' && (
+              <div className="overflow-x-auto h-full rounded-lg border border-[#E2E8F0]">
+                <table className="w-full text-xs text-left min-w-[380px]">
+                  <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#475569] uppercase border-b border-[#E2E8F0]">
+                    <tr>
+                      <th scope="col" className="py-2.5 px-3">#</th>
+                      <th scope="col" className="py-2.5 px-3">Entity / Dimension</th>
+                      <th scope="col" className="py-2.5 px-3 text-right">
+                        Value ({currentMetricObj?.unit || 'count'})
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]/80 text-[#201E1E]">
+                    {previewData.map((row, idx) => (
+                      <tr key={idx} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="py-2.5 px-3 text-[#475569] tabular-nums">{idx + 1}</td>
+                        <td className="py-2.5 px-3 font-semibold text-[#201E1E]">{row.name}</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-[#2957A4] tabular-nums">
+                          {row.value.toLocaleString('en-IN')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
+            <span className="inline-flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 text-[#2957A4] shrink-0" aria-hidden="true" />
+              Preview series uses static sample values; backend widget persistence is not yet connected.
+            </span>
+            <span className="font-medium text-[#201E1E]">
+              {currentDomainObj.label} &bull; {currentChartObj.label}
             </span>
           </div>
-          <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
-            Live Preview
-          </Badge>
-        </div>
-
-        {/* Render Chart by Type */}
-        <div className="h-72">
-          {chartType === 'bar' && (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={previewData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
-                <Tooltip content={<TooltipComponent />} />
-                <Bar dataKey="value" name={currentMetricObj?.name || 'Value'} fill={activeTheme.primary} radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-
-          {chartType === 'line' && (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={previewData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
-                <Tooltip content={<TooltipComponent />} />
-                <Line type="monotone" dataKey="value" stroke={activeTheme.primary} strokeWidth={2.5} dot={{ r: 4 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          )}
-
-          {chartType === 'area' && (
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={previewData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
-                <Tooltip content={<TooltipComponent />} />
-                <Area type="monotone" dataKey="value" stroke={activeTheme.primary} fill={activeTheme.primary} fillOpacity={0.2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
-
-          {chartType === 'donut' && (
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={previewData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={80}
-                  innerRadius={50}
-                  paddingAngle={3}
-                >
-                  {previewData.map((_, idx) => (
-                    <Cell
-                      key={`cell-${idx}`}
-                      fill={[activeTheme.primary, activeTheme.accent, '#7C3AED', '#D97706', '#0284C7', '#64748B'][idx % 6]}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip content={<TooltipComponent />} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          )}
-
-          {chartType === 'table' && (
-            <div className="overflow-x-auto h-full">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
-                  <tr>
-                    <th className="py-2.5 px-3">#</th>
-                    <th className="py-2.5 px-3">Entity / Dimension</th>
-                    <th className="py-2.5 px-3 text-right">Value ({currentMetricObj?.unit || 'count'})</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
-                  {previewData.map((row, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50">
-                      <td className="py-2 px-3 text-slate-400">{idx + 1}</td>
-                      <td className="py-2 px-3 font-semibold text-slate-900">{row.name}</td>
-                      <td className="py-2 px-3 text-right font-bold text-blue-700">{row.value.toLocaleString('en-IN')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        </figure>
       </div>
 
       {/* Save Widget to Dashboard Dialog */}
       <Dialog open={isSaveModalOpen} onOpenChange={setIsSaveModalOpen}>
-        <DialogContent className="max-w-md bg-white p-5 rounded-xl">
+        <DialogContent className="w-[min(95vw,28rem)] bg-white border border-[#E2E8F0] p-5 rounded-xl">
           <DialogHeader>
-            <DialogTitle className="text-sm font-bold text-slate-900">
+            <DialogTitle className="text-base font-semibold text-[#201E1E]">
               Save Widget to My Dashboards
             </DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-3 py-3">
+          <div className="space-y-4 py-2">
+            <div className="p-3 rounded-lg bg-[#FFF4D8] border border-[#D2AE6D]/70 text-xs text-[#5C4518] flex items-start gap-2">
+              <Info className="w-4 h-4 text-[#8A5C00] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                <strong>Preview Mode:</strong> Submitting sends your widget specification to the local workspace handler; permanent dashboard saving awaits backend persistence support.
+              </span>
+            </div>
+
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="save-widget-title" className="block text-xs font-semibold text-[#201E1E] mb-1">
                 Widget Title
               </label>
               <input
+                id="save-widget-title"
                 type="text"
                 value={chartTitle}
                 disabled
-                className="w-full text-xs bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-slate-700"
+                className="w-full text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[#475569]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="save-widget-target" className="block text-xs font-semibold text-[#201E1E] mb-1">
                 Target Dashboard Workspace
               </label>
               <Select value={dashboardTarget} onValueChange={setDashboardTarget}>
-                <SelectTrigger className="w-full text-xs bg-slate-50 border border-slate-200">
+                <SelectTrigger
+                  id="save-widget-target"
+                  aria-label="Target Dashboard Workspace"
+                  className="w-full h-9 text-xs bg-white border border-[#E2E8F0] text-[#201E1E]"
+                >
                   <SelectValue placeholder="Select Dashboard" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Executive Workspace">Executive Workspace (Default)</SelectItem>
                   <SelectItem value="NAAC Criterion 3 Kit">NAAC Criterion 3 Research Kit</SelectItem>
-                  <SelectItem value="Dean Academic Review">Dean's Academic Review</SelectItem>
-                  <SelectItem value="Career & Placements">Placement & Career Readiness</SelectItem>
+                  <SelectItem value="Dean Academic Review">Dean&apos;s Academic Review</SelectItem>
+                  <SelectItem value="Career & Placements">Placement &amp; Career Readiness</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {savedSuccess && (
-              <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 font-semibold flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-600" />
-                <span>Widget successfully saved to {dashboardTarget}!</span>
+              <div
+                role="status"
+                className="p-3 bg-[#ECFDF3] border border-[#067647]/30 rounded-lg text-xs text-[#067647] font-medium flex items-start gap-2"
+              >
+                <Check className="w-4 h-4 text-[#067647] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  Widget configuration dispatched for {dashboardTarget} (session preview only — not permanently saved).
+                </span>
               </div>
             )}
           </div>
 
-          <DialogFooter className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-            <button
+          <DialogFooter className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setIsSaveModalOpen(false)}
-              className="px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100 font-medium"
+              className="h-8 text-xs border-[#E2E8F0] text-[#475569] hover:text-[#201E1E]"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              size="sm"
               onClick={handleSaveToDashboard}
-              className="px-3.5 py-1.5 rounded-lg text-xs text-white bg-blue-600 hover:bg-blue-700 font-semibold shadow-xs"
+              className="h-8 text-xs text-white bg-[#2957A4] hover:bg-[#1E407A] font-semibold shadow-xs"
             >
               Save Widget
-            </button>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

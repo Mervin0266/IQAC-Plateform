@@ -403,7 +403,7 @@ export function AdminUserManagementTab({ token, currentUserId, onConfigChanged }
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 text-slate-600 uppercase text-[11px] font-semibold border-b border-slate-200">
+            <thead className="bg-slate-50 text-slate-600 uppercase text-xs font-semibold border-b border-slate-200">
               <tr>
                 <th className="py-2.5 px-3">User / Identity</th>
                 <th className="py-2.5 px-3">Role</th>
@@ -422,15 +422,15 @@ export function AdminUserManagementTab({ token, currentUserId, onConfigChanged }
                   <tr key={u.id} className="hover:bg-slate-50/70">
                     <td className="py-2.5 px-3">
                       <p className="font-semibold text-slate-900">{u.name}</p>
-                      <p className="text-[11px] text-slate-500">{u.email} {u.employeeId ? `• ${u.employeeId}` : ''}</p>
+                      <p className="text-xs text-slate-500">{u.email} {u.employeeId ? `• ${u.employeeId}` : ''}</p>
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="flex flex-wrap items-center gap-1">
-                        <Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">
+                        <Badge variant="outline" className="text-[11px] bg-blue-50 text-blue-700 border-blue-200">
                           {u.roleName || u.role}
                         </Badge>
                         {u.overridesCount > 0 && (
-                          <Badge variant="outline" className="text-[10px] bg-violet-50 text-violet-700 border-violet-200">
+                          <Badge variant="outline" className="text-[11px] bg-violet-50 text-violet-700 border-violet-200">
                             +{u.overridesCount} override(s)
                           </Badge>
                         )}
@@ -439,13 +439,13 @@ export function AdminUserManagementTab({ token, currentUserId, onConfigChanged }
                     <td className="py-2.5 px-3 text-slate-700">
                       <p>{u.department || 'University-wide'}</p>
                       {u.scopesCount > 0 && (
-                        <span className="text-[10px] text-slate-400">{u.scopesCount} assigned scope(s)</span>
+                        <span className="text-[11px] text-slate-400">{u.scopesCount} assigned scope(s)</span>
                       )}
                     </td>
                     <td className="py-2.5 px-3">
                       <Badge
                         variant="outline"
-                        className={`text-[10px] ${
+                        className={`text-[11px] ${
                           u.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'
                         }`}
                       >
@@ -494,21 +494,21 @@ export function AdminUserManagementTab({ token, currentUserId, onConfigChanged }
           <div className="space-y-4 text-xs max-h-[72vh] overflow-y-auto pr-1">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium mb-1">Full Name *</label>
+                <label className="block text-xs font-medium mb-1">Full Name *</label>
                 <Input value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} className="h-8 text-xs" />
               </div>
               <div>
-                <label className="block text-[11px] font-medium mb-1">Institutional Email *</label>
+                <label className="block text-xs font-medium mb-1">Institutional Email *</label>
                 <Input type="email" value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} className="h-8 text-xs" />
               </div>
               {!editingUser && (
                 <div>
-                  <label className="block text-[11px] font-medium mb-1">Initial Password (blank = auto-generated secure temp)</label>
+                  <label className="block text-xs font-medium mb-1">Initial Password (blank = auto-generated secure temp)</label>
                   <Input type="password" value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} placeholder="Min 10 chars mixed or blank" className="h-8 text-xs" />
                 </div>
               )}
               <div>
-                <label className="block text-[11px] font-medium mb-1">Assigned Role *</label>
+                <label className="block text-xs font-medium mb-1">Assigned Role *</label>
                 <select value={userForm.role} onChange={(e) => setUserForm({ ...userForm, role: e.target.value })} className="w-full h-8 rounded border border-slate-200 px-2 text-xs">
                   {roles.filter((r) => r.isActive).map((r) => (
                     <option key={r.id} value={r.code}>{r.name}</option>
@@ -516,11 +516,11 @@ export function AdminUserManagementTab({ token, currentUserId, onConfigChanged }
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-medium mb-1">Employee ID</label>
+                <label className="block text-xs font-medium mb-1">Employee ID</label>
                 <Input value={userForm.employeeId} onChange={(e) => setUserForm({ ...userForm, employeeId: e.target.value })} className="h-8 text-xs" />
               </div>
               <div>
-                <label className="block text-[11px] font-medium mb-1">Primary Department</label>
+                <label className="block text-xs font-medium mb-1">Primary Department</label>
                 <select value={userForm.department} onChange={(e) => setUserForm({ ...userForm, department: e.target.value })} className="w-full h-8 rounded border border-slate-200 px-2 text-xs">
                   <option value="">University-wide / Unassigned</option>
                   {(structure.departments || []).map((d: any) => <option key={d.id} value={d.name}>{d.name}</option>)}
@@ -533,9 +533,9 @@ export function AdminUserManagementTab({ token, currentUserId, onConfigChanged }
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-semibold text-slate-800">Multiple Organizational Access Scopes</p>
-                  <p className="text-[10px] text-slate-500">Assign multiple Campuses, Schools, or Departments enforced by backend APIs</p>
+                  <p className="text-[11px] text-slate-500">Assign multiple Campuses, Schools, or Departments enforced by backend APIs</p>
                 </div>
-                <Button type="button" size="sm" variant="outline" onClick={addOrgScopeRow} className="h-7 text-[11px]">
+                <Button type="button" size="sm" variant="outline" onClick={addOrgScopeRow} className="h-7 text-xs">
                   <Plus className="w-3 h-3 mr-1" /> Add Scope
                 </Button>
               </div>

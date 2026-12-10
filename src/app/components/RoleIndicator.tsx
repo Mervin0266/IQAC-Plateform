@@ -19,7 +19,7 @@ export function RoleIndicator() {
     admin: {
       icon: Shield,
       bg: 'bg-blue-50/70 border-blue-200/60 text-slate-700',
-      iconColor: 'text-[#2F4692]',
+      iconColor: 'text-[#2855B9]',
       badge: 'Full Access',
       description: 'System Administration & Institutional Controls',
     },

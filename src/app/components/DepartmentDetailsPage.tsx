@@ -8,7 +8,6 @@ import {
   BarChart3, RotateCcw, ArrowUpRight, ChevronRight, AlertTriangle
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { Sidebar } from './Sidebar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -57,6 +56,7 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [viewMode, setViewMode] = useState<'table' | 'cards' | 'analytics'>('table');
+  const [tableDensity, setTableDensity] = useState<'comfortable' | 'compact'>('comfortable');
 
   // Modals & Drawers
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -660,10 +660,10 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
                 variant="ghost"
                 size="sm"
                 onClick={handleExportCSV}
-                className="h-8 px-2.5 text-xs font-semibold text-slate-700 hover:text-[#2F4692] hover:bg-[#2F4692]/10 rounded-lg flex items-center gap-1.5"
+                className="h-8 px-2.5 text-xs font-semibold text-[#201E1E] hover:text-[#2957A4] hover:bg-[#EEF3FB] rounded-lg flex items-center gap-1.5"
                 title="Export to CSV (.csv)"
               >
-                <Download className="w-3.5 h-3.5 text-[#2F4692]" />
+                <Download className="w-3.5 h-3.5 text-[#2957A4]" aria-hidden="true" />
                 <span>CSV</span>
               </Button>
             </div>
@@ -674,10 +674,10 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
                 variant="outline"
                 size="sm"
                 onClick={() => setIsClearOpen(true)}
-                className="h-9 px-3.5 text-xs font-semibold border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl flex items-center gap-2 shadow-xs"
+                className="h-9 px-3.5 text-xs font-semibold border-[#B42318]/25 text-[#B42318] hover:bg-[#FEF2F2] rounded-xl flex items-center gap-2 shadow-xs"
                 title="Clear All Department Records"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Clear Data</span>
               </Button>
             )}
@@ -688,9 +688,9 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
                 variant="outline"
                 size="sm"
                 onClick={() => setIsBulkUploadOpen(true)}
-                className="h-9 px-3.5 text-xs font-semibold border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl flex items-center gap-2 shadow-xs"
+                className="h-9 px-3.5 text-xs font-semibold border-[#2957A4]/30 text-[#2957A4] bg-[#EEF3FB]/50 hover:bg-[#EEF3FB] rounded-xl flex items-center gap-2 shadow-xs"
               >
-                <Upload className="w-3.5 h-3.5 text-slate-600" />
+                <Upload className="w-3.5 h-3.5 text-[#2957A4]" aria-hidden="true" />
                 <span>Bulk Upload</span>
               </Button>
             )}
@@ -714,9 +714,9 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
                   });
                   setIsAddModalOpen(true);
                 }}
-                className="h-9 px-4 text-xs font-semibold bg-[#2F4692] hover:bg-[#243A7A] text-white rounded-xl shadow-xs flex items-center gap-2 transition-colors"
+                className="h-9 px-4 text-xs font-semibold bg-[#2957A4] hover:bg-[#1E407A] text-white rounded-xl shadow-xs flex items-center gap-2 transition-colors"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>Add Department</span>
               </Button>
             )}
@@ -789,29 +789,35 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
           {/* ========================================================================= */}
           {/* 3. TOOLBAR & VIEW MODE SWITCHER                                           */}
           {/* ========================================================================= */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+          <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs space-y-3">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               {/* Search */}
               <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" aria-hidden="true" />
                 <Input
                   type="text"
+                  aria-label="Search departments"
                   placeholder="Search department code, title, HOD name..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 pr-4 h-10 text-xs bg-slate-50/50 border-slate-200 focus:bg-white rounded-xl focus:ring-blue-500"
+                  className="pl-9 pr-8 h-9 text-xs bg-[#F8FAFC] border-[#E2E8F0] focus:bg-white rounded-lg focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
                 />
                 {searchQuery && (
-                  <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                    <X className="w-3.5 h-3.5" />
+                  <button
+                    type="button"
+                    aria-label="Clear department search"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#201E1E]"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
 
-              {/* View Switcher & Status Filter */}
+              {/* View Switcher, Density & Status Filter */}
               <div className="flex items-center gap-2.5 flex-wrap">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="h-9 text-xs bg-white border-slate-200 rounded-xl min-w-[140px]">
+                  <SelectTrigger aria-label="Filter departments by status" className="h-9 text-xs bg-white border-[#E2E8F0] rounded-lg min-w-[140px]">
                     <SelectValue placeholder="All Statuses" />
                   </SelectTrigger>
                   <SelectContent>
@@ -821,41 +827,76 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
                   </SelectContent>
                 </Select>
 
+                {viewMode === 'table' && (
+                  <div className="flex items-center bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0]" role="group" aria-label="Table row density">
+                    <button
+                      type="button"
+                      aria-pressed={tableDensity === 'comfortable'}
+                      onClick={() => setTableDensity('comfortable')}
+                      className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
+                        tableDensity === 'comfortable'
+                          ? 'bg-white text-[#2957A4] shadow-2xs font-semibold'
+                          : 'text-[#475569] hover:text-[#201E1E]'
+                      }`}
+                    >
+                      Comfortable
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={tableDensity === 'compact'}
+                      onClick={() => setTableDensity('compact')}
+                      className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
+                        tableDensity === 'compact'
+                          ? 'bg-white text-[#2957A4] shadow-2xs font-semibold'
+                          : 'text-[#475569] hover:text-[#201E1E]'
+                      }`}
+                    >
+                      Compact
+                    </button>
+                  </div>
+                )}
+
                 {/* View Pills */}
-                <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                <div className="flex items-center bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0]" role="group" aria-label="Display mode">
                   <button
+                    type="button"
+                    aria-pressed={viewMode === 'table'}
                     onClick={() => setViewMode('table')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-all ${
                       viewMode === 'table'
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-[#2957A4] shadow-2xs'
+                        : 'text-[#475569] hover:text-[#201E1E]'
                     }`}
                   >
-                    <TableIcon className="w-3.5 h-3.5" />
+                    <TableIcon className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Table</span>
                   </button>
 
                   <button
+                    type="button"
+                    aria-pressed={viewMode === 'cards'}
                     onClick={() => setViewMode('cards')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-all ${
                       viewMode === 'cards'
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-[#2957A4] shadow-2xs'
+                        : 'text-[#475569] hover:text-[#201E1E]'
                     }`}
                   >
-                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Cards</span>
                   </button>
 
                   <button
+                    type="button"
+                    aria-pressed={viewMode === 'analytics'}
                     onClick={() => setViewMode('analytics')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-all ${
                       viewMode === 'analytics'
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-[#2957A4] shadow-2xs'
+                        : 'text-[#475569] hover:text-[#201E1E]'
                     }`}
                   >
-                    <BarChart3 className="w-3.5 h-3.5" />
+                    <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Analytics</span>
                   </button>
                 </div>
@@ -867,23 +908,23 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
           {/* 4. VIEW CONTENT AREA                                                      */}
           {/* ========================================================================= */}
           {loading && departments.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center space-y-3">
-              <RefreshCw className="w-8 h-8 text-[#2855B9] animate-spin mx-auto" />
-              <h3 className="text-sm font-bold text-slate-900">Loading Department Records</h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-12 text-center space-y-3">
+              <RefreshCw className="w-8 h-8 text-[#2957A4] animate-spin mx-auto" aria-hidden="true" />
+              <h3 className="text-sm font-semibold text-[#201E1E]">Loading Department Records</h3>
+              <p className="text-xs text-[#475569] max-w-sm mx-auto">
                 Retrieving verified academic department records from the university database...
               </p>
             </div>
           ) : filteredDepartments.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
-                <Search className="w-6 h-6" />
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-12 text-center space-y-3">
+              <div className="w-12 h-12 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center mx-auto text-[#475569]">
+                <Search className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-slate-900">No departments match your search</h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Try resetting search queries or choosing 'All Statuses'.
+              <h3 className="text-base font-semibold text-[#201E1E]">No departments match your search</h3>
+              <p className="text-xs text-[#475569] max-w-sm mx-auto">
+                Try resetting search queries or choosing &apos;All Statuses&apos;.
               </p>
-              <Button size="sm" variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter('All'); }} className="rounded-xl">
+              <Button size="sm" variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter('All'); }} className="rounded-lg border-[#E2E8F0]">
                 Reset Filters
               </Button>
             </div>
@@ -891,91 +932,96 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
             /* ======================================================================= */
             /* VIEW 1: TABLE VIEW                                                      */
             /* ======================================================================= */
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs text-slate-700">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200/80 font-semibold text-slate-900">
-                      <th className="py-3.5 px-4 w-28">Code</th>
-                      <th className="py-3.5 px-4">Department Title & Focus</th>
-                      <th className="py-3.5 px-4">Head of Department (HOD)</th>
-                      <th className="py-3.5 px-3 text-center">Established</th>
-                      <th className="py-3.5 px-3 text-center">Status</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
+            <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+              <div className="overflow-x-auto max-h-[640px]">
+                <table className="w-full text-left border-collapse text-xs text-[#201E1E] min-w-[760px]">
+                  <thead className="sticky top-0 z-10 bg-[#F8FAFC] shadow-[0_1px_0_#E2E8F0]">
+                    <tr className="border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                      <th scope="col" className="py-3 px-4 w-28">Code</th>
+                      <th scope="col" className="py-3 px-4">Department Title &amp; Focus</th>
+                      <th scope="col" className="py-3 px-4">Head of Department (HOD)</th>
+                      <th scope="col" className="py-3 px-3 text-center">Established</th>
+                      <th scope="col" className="py-3 px-3 text-center">Status</th>
+                      <th scope="col" className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredDepartments.map((dept) => (
-                      <tr key={dept.id} className="hover:bg-slate-50/80 transition-colors group">
+                  <tbody className="divide-y divide-[#E2E8F0]/80">
+                    {filteredDepartments.map((dept) => {
+                      const cellPy = tableDensity === 'compact' ? 'py-2 px-3' : 'py-3.5 px-4';
+                      return (
+                      <tr key={dept.id} className="hover:bg-[#F8FAFC] transition-colors group">
                         {/* Code */}
-                        <td className="py-3.5 px-4">
-                          <span className="font-mono font-bold text-blue-700 bg-blue-50/80 px-2.5 py-1 rounded-md border border-blue-100">
+                        <td className={cellPy}>
+                          <span className="font-mono font-semibold text-[#2957A4] bg-[#EEF3FB] px-2.5 py-0.5 rounded-md border border-[#2957A4]/20">
                             {dept.code}
                           </span>
                         </td>
 
                         {/* Name & Desc */}
-                        <td className="py-3.5 px-4 max-w-sm">
-                          <div className="font-bold text-slate-900 group-hover:text-blue-600 transition-colors text-sm">
+                        <td className={`${cellPy} max-w-sm`}>
+                          <div className="font-semibold text-[#201E1E] group-hover:text-[#2957A4] transition-colors text-xs sm:text-sm">
                             {dept.name}
                           </div>
                           {dept.description && (
-                            <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                            <div className="text-[11px] text-[#475569] mt-0.5 line-clamp-1">
                               {dept.description}
                             </div>
                           )}
                         </td>
 
                         {/* HOD Info */}
-                        <td className="py-3.5 px-4">
-                          <div className="font-semibold text-slate-800 flex items-center gap-1.5">
-                            <Users className="w-3.5 h-3.5 text-slate-400" />
+                        <td className={cellPy}>
+                          <div className="font-semibold text-[#201E1E] flex items-center gap-1.5">
+                            <Users className="w-3.5 h-3.5 text-[#475569]" aria-hidden="true" />
                             <span>{dept.hodName || 'Not Appointed'}</span>
                           </div>
                           {dept.hodEmail && (
-                            <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                            <div className="text-[11px] text-[#475569] mt-0.5 font-mono">
                               {dept.hodEmail}
                             </div>
                           )}
                         </td>
 
                         {/* Established Year */}
-                        <td className="py-3.5 px-3 text-center font-mono font-medium text-slate-600">
+                        <td className={`${cellPy} text-center font-mono font-medium text-[#475569] tabular-nums`}>
                           {dept.establishedYear || '-'}
                         </td>
 
                         {/* Status */}
-                        <td className="py-3.5 px-3 text-center">
+                        <td className={`${cellPy} text-center`}>
                           {dept.status === 'Active' ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                              <CheckCircle2 className="w-3 h-3" />
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#067647] bg-[#ECFDF3] px-2.5 py-0.5 rounded-full border border-[#067647]/25">
+                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                               <span>Active</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
-                              <AlertCircle className="w-3 h-3" />
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B42318] bg-[#FEF2F2] px-2.5 py-0.5 rounded-full border border-[#B42318]/25">
+                              <AlertCircle className="w-3 h-3" aria-hidden="true" />
                               <span>Inactive</span>
                             </span>
                           )}
                         </td>
 
                         {/* Actions */}
-                        <td className="py-3.5 px-4 text-right">
+                        <td className={`${cellPy} text-right`}>
                           <div className="flex items-center justify-end gap-1">
                             <Button
                               variant="ghost"
                               size="sm"
+                              aria-label={`Inspect ${dept.name}`}
                               onClick={() => setViewingDept(dept)}
-                              className="h-8 w-8 p-0 text-slate-500 hover:text-slate-900 rounded-lg"
+                              className="h-8 px-2 text-xs text-[#2957A4] hover:text-[#1E407A] hover:bg-[#EEF3FB] rounded-lg"
                               title="Inspect Department"
                             >
-                              <Eye className="w-4 h-4" />
+                              <Eye className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+                              <span>View</span>
                             </Button>
 
                             {isAdminOrCoordinator && (
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                aria-label={`Edit ${dept.name}`}
                                 onClick={() => {
                                   setEditingDept(dept);
                                   setEditError(null);
@@ -991,10 +1037,10 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
                                   });
                                   setIsAddModalOpen(true);
                                 }}
-                                className="h-8 w-8 p-0 text-slate-500 hover:text-blue-600 rounded-lg"
+                                className="h-8 w-8 p-0 text-[#475569] hover:text-[#2957A4] hover:bg-[#EEF3FB] rounded-lg"
                                 title="Edit Department"
                               >
-                                <Edit className="w-4 h-4" />
+                                <Edit className="w-4 h-4" aria-hidden="true" />
                               </Button>
                             )}
 
@@ -1002,17 +1048,19 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                aria-label={`Delete ${dept.name}`}
                                 onClick={() => setDeletingId(dept.id)}
-                                className="h-8 w-8 p-0 text-slate-500 hover:text-rose-600 rounded-lg"
+                                className="h-8 w-8 p-0 text-[#475569] hover:text-[#B42318] hover:bg-[#FEF2F2] rounded-lg"
                                 title="Delete Department"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Trash2 className="w-4 h-4" aria-hidden="true" />
                               </Button>
                             )}
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1293,7 +1341,7 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-9 px-5 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold flex items-center gap-1.5"
+                className="h-9 px-5 text-xs bg-[#2957A4] hover:bg-[#1E407A] text-white rounded-lg font-semibold flex items-center gap-1.5"
               >
                 {isSubmitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 <span>{isSubmitting ? 'Updating...' : (editingDept ? 'Update Department' : 'Save Department')}</span>
@@ -1350,7 +1398,7 @@ export function DepartmentDetailsPage({ onNavigate, currentPage = 'department-de
               <DialogFooter className="pt-2">
                 <Button
                   onClick={() => setViewingDept(null)}
-                  className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl"
+                  className="w-full bg-[#2957A4] hover:bg-[#1E407A] text-white rounded-lg"
                 >
                   Close Inspection
                 </Button>

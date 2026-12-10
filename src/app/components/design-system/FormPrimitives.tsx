@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, RefreshCw, X, LucideIcon } from 'lucide-react';
+import { AlertCircle, RefreshCw, LucideIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../ui/dialog';
 import { Button } from '../ui/button';
 
@@ -27,11 +27,11 @@ export function FormField({
       {label && (
         <label
           htmlFor={htmlFor}
-          className="block text-xs font-semibold text-slate-700 tracking-tight"
+          className="block text-xs font-semibold text-[#201E1E] tracking-tight"
         >
           {label}
           {required && (
-            <span className="text-red-500 font-bold ml-1" aria-hidden="true">
+            <span className="text-[#B42318] font-bold ml-1" aria-hidden="true">
               *
             </span>
           )}
@@ -39,10 +39,10 @@ export function FormField({
       )}
       {children}
       {hint && !error && (
-        <p className="text-[11px] text-slate-500">{hint}</p>
+        <p className="text-xs text-[#475569]">{hint}</p>
       )}
       {error && (
-        <p className="text-xs text-red-600 flex items-center gap-1 font-medium mt-1">
+        <p className="text-xs text-[#B42318] flex items-center gap-1 font-medium mt-1">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{error}</span>
         </p>
@@ -60,11 +60,11 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
     return (
       <input
         ref={ref}
-        className={`w-full h-9 rounded-xl border bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors shadow-xs ${
+        className={`w-full h-9 rounded-lg border bg-white px-3 py-1.5 text-xs text-[#201E1E] placeholder:text-slate-400 focus:outline-none transition-colors shadow-xs ${
           hasError
-            ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-            : 'border-slate-300 focus:border-[#2F4692] focus:ring-1 focus:ring-[#2F4692]'
-        } disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ${className}`}
+            ? 'border-[#B42318]/60 focus:border-[#B42318] focus:ring-2 focus:ring-[#B42318]/20'
+            : 'border-[#CBD5E1] focus:border-[#2957A4] focus:ring-2 focus:ring-[#2957A4]/20'
+        } disabled:bg-[#F8FAFC] disabled:text-slate-400 disabled:cursor-not-allowed ${className}`}
         {...props}
       />
     );
@@ -81,11 +81,11 @@ export const FormSelect = React.forwardRef<HTMLSelectElement, FormSelectProps>(
     return (
       <select
         ref={ref}
-        className={`w-full h-9 rounded-xl border bg-white px-3 py-1.5 text-xs text-slate-900 focus:outline-none transition-colors shadow-xs font-medium cursor-pointer ${
+        className={`w-full h-9 rounded-lg border bg-white px-3 py-1.5 text-xs text-[#201E1E] focus:outline-none transition-colors shadow-xs font-medium cursor-pointer ${
           hasError
-            ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-            : 'border-slate-300 focus:border-[#2F4692] focus:ring-1 focus:ring-[#2F4692]'
-        } disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ${className}`}
+            ? 'border-[#B42318]/60 focus:border-[#B42318] focus:ring-2 focus:ring-[#B42318]/20'
+            : 'border-[#CBD5E1] focus:border-[#2957A4] focus:ring-2 focus:ring-[#2957A4]/20'
+        } disabled:bg-[#F8FAFC] disabled:text-slate-400 disabled:cursor-not-allowed ${className}`}
         {...props}
       >
         {children}
@@ -105,11 +105,11 @@ export const FormTextarea = React.forwardRef<HTMLTextAreaElement, FormTextareaPr
       <textarea
         ref={ref}
         rows={rows}
-        className={`w-full rounded-xl border bg-white p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors shadow-xs ${
+        className={`w-full rounded-lg border bg-white p-3 text-xs text-[#201E1E] placeholder:text-slate-400 focus:outline-none transition-colors shadow-xs ${
           hasError
-            ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-            : 'border-slate-300 focus:border-[#2F4692] focus:ring-1 focus:ring-[#2F4692]'
-        } disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ${className}`}
+            ? 'border-[#B42318]/60 focus:border-[#B42318] focus:ring-2 focus:ring-[#B42318]/20'
+            : 'border-[#CBD5E1] focus:border-[#2957A4] focus:ring-2 focus:ring-[#2957A4]/20'
+        } disabled:bg-[#F8FAFC] disabled:text-slate-400 disabled:cursor-not-allowed ${className}`}
         {...props}
       />
     );
@@ -160,30 +160,30 @@ export function FormModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`${maxWidthClass} max-h-[90vh] overflow-y-auto p-0 bg-white rounded-2xl shadow-xl border border-slate-200`}>
-        <form onSubmit={onSubmit} className="flex flex-col h-full">
+      <DialogContent className={`${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden p-0 bg-white rounded-xl shadow-lg border border-[#E2E8F0]`}>
+        <form onSubmit={onSubmit} className="flex flex-col flex-1 min-h-0">
           {/* Institutional Header */}
-          <DialogHeader className="p-5 pb-4 border-b border-slate-100 bg-slate-50/70">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+          <DialogHeader className="p-5 pr-12 pb-4 border-b border-[#E2E8F0] bg-[#F8FAFC] shrink-0 text-left">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
                 {Icon && (
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-[#2F4692] flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="w-9 h-9 rounded-lg bg-[#EAF0FA] border border-[#C7D6EE] text-[#2957A4] flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
                 )}
-                <div>
-                  <div className="flex items-center gap-2">
-                    <DialogTitle className="text-base font-bold text-slate-900 tracking-tight">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <DialogTitle className="text-base font-semibold text-[#201E1E] tracking-tight break-words">
                       {title}
                     </DialogTitle>
                     {badge && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#2F4692] border border-blue-200">
+                      <span className="text-[11.5px] font-semibold px-2 py-0.5 rounded-full bg-[#EAF0FA] text-[#2957A4] border border-[#C7D6EE] shrink-0">
                         {badge}
                       </span>
                     )}
                   </div>
                   {description && (
-                    <DialogDescription className="text-xs text-slate-500 mt-0.5">
+                    <DialogDescription className="text-xs text-[#475569] mt-0.5 break-words">
                       {description}
                     </DialogDescription>
                   )}
@@ -193,10 +193,10 @@ export function FormModal({
           </DialogHeader>
 
           {/* Form Body */}
-          <div className="p-5 sm:p-6 space-y-4 text-xs overflow-y-auto">
+          <div className="p-5 sm:p-6 space-y-4 text-xs flex-1 min-h-0 overflow-y-auto">
             {error && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+              <div className="p-3 bg-[#FEF2F2] border border-[#FECDCA] rounded-lg text-[#B42318] text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-[#B42318]" />
                 <span className="font-medium">{error}</span>
               </div>
             )}
@@ -204,20 +204,20 @@ export function FormModal({
           </div>
 
           {/* Institutional Footer */}
-          <DialogFooter className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-end gap-2.5">
+          <DialogFooter className="p-4 sm:p-5 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0 flex items-center justify-end gap-2.5">
             <Button
               type="button"
               variant="outline"
               disabled={loading}
               onClick={() => onOpenChange(false)}
-              className="h-9 px-4 text-xs font-semibold text-slate-700 border-slate-200 rounded-xl hover:bg-slate-100"
+              className="h-9 px-4 text-xs font-semibold text-[#201E1E] border-[#E2E8F0] rounded-lg hover:bg-slate-100"
             >
               {cancelLabel}
             </Button>
             <Button
               type="submit"
               disabled={loading}
-              className="h-9 px-5 text-xs font-bold bg-[#2F4692] hover:bg-[#243A7A] text-white rounded-xl shadow-xs flex items-center gap-1.5 transition-colors"
+              className="h-9 px-5 text-xs font-semibold bg-[#2957A4] hover:bg-[#1F4482] text-white rounded-lg shadow-xs flex items-center gap-1.5 transition-colors"
             >
               {loading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
               <span>{loading ? 'Processing...' : submitLabel}</span>

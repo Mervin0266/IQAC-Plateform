@@ -32,7 +32,7 @@ import { BulkUploadDialog } from './BulkUploadDialog';
 import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { normalizeAcademicYear, normalizeDepartmentName } from './FacultyDetailsPage';
+import { normalizeAcademicYear, normalizeDepartmentName } from '../utils/facultyNormalizers';
 import { AppShell, PageHeader, StatCard, StatusBadge, MetricBreakdownData } from './design-system';
 
 export interface DepartmentalActivity {
@@ -188,6 +188,7 @@ interface DepartmentalActivitiesPageProps {
 export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departmental-activities', hideSidebar = false }: DepartmentalActivitiesPageProps) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'matrix' | 'directory' | 'pending'>('matrix');
+  const [tableDensity, setTableDensity] = useState<'comfortable' | 'compact'>('comfortable');
 
   // Data states
   const [activities, setActivities] = useState<DepartmentalActivity[]>([]);
@@ -747,9 +748,9 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
               variant="outline"
               size="sm"
               onClick={() => setIsBulkUploadOpen(true)}
-              className="text-xs font-medium border-slate-300 text-slate-700 hover:bg-slate-50"
+              className="text-xs font-semibold border-[#2957A4]/30 text-[#2957A4] bg-[#EEF3FB]/50 hover:bg-[#EEF3FB]"
             >
-              <Upload className="w-3.5 h-3.5 mr-1.5" /> Upload CSV / Excel
+              <Upload className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Upload CSV / Excel
             </Button>
             <Button
               size="sm"
@@ -767,9 +768,9 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                 });
                 setIsAddModalOpen(true);
               }}
-              className="bg-[#2855B9] hover:bg-[#1C355B] text-white font-medium text-xs shadow-xs"
+              className="bg-[#2957A4] hover:bg-[#1E407A] text-white font-semibold text-xs shadow-xs"
             >
-              <Plus className="w-3.5 h-3.5 mr-1.5" /> Add Activity Record
+              <Plus className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Add Activity Record
             </Button>
           </div>
         }
@@ -815,13 +816,13 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
       </div>
 
       {/* Dynamic Filter Options Panel */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-          <div className="flex items-center space-x-2 text-slate-800 font-semibold text-xs tracking-wider uppercase">
-            <Filter className="w-4 h-4 text-[#2855B9]" />
+      <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs space-y-3">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+          <div className="flex items-center space-x-2 text-[#201E1E] font-semibold text-xs tracking-wider uppercase">
+            <Filter className="w-4 h-4 text-[#2957A4]" aria-hidden="true" />
             <span>Filter Criteria</span>
             {(academicYearFilter !== 'All' || campusFilter !== 'All' || schoolFilter !== 'All' || departmentFilter !== 'All' || categoryFilter !== 'All' || statusFilter !== 'All' || searchTerm !== '') && (
-              <span className="ml-2 px-2 py-0.5 bg-blue-50 text-[#2855B9] border border-blue-200 text-[10px] font-bold rounded-full">
+              <span className="ml-2 px-2 py-0.5 bg-[#EEF3FB] text-[#2957A4] border border-[#2957A4]/25 text-[10px] font-bold rounded-full">
                 Filters Active
               </span>
             )}
@@ -840,9 +841,9 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                 setStatusFilter('All');
                 setSearchTerm('');
               }}
-              className="h-7 text-xs text-slate-600 hover:text-slate-900 border-slate-300"
+              className="h-7 text-xs text-[#475569] hover:text-[#201E1E] border-[#E2E8F0]"
             >
-              <RotateCcw className="w-3 h-3 mr-1" /> Reset Filters
+              <RotateCcw className="w-3 h-3 mr-1" aria-hidden="true" /> Reset Filters
             </Button>
           </div>
         </div>
@@ -850,11 +851,12 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* Academic Year Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Academic Year</label>
+            <label htmlFor="dept-act-ay" className="block text-[10px] font-bold text-[#475569] uppercase mb-1">Academic Year</label>
             <select
+              id="dept-act-ay"
               value={academicYearFilter}
               onChange={e => setAcademicYearFilter(e.target.value)}
-              className="w-full border border-slate-200 rounded-md px-2 py-1.5 text-xs bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
+              className="w-full border border-[#E2E8F0] rounded-md px-2 py-1.5 text-xs bg-white font-medium text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
             >
               <option value="All">All Academic Years</option>
               {availableAcademicYears.map(yr => (
@@ -867,11 +869,12 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
 
           {/* Campus Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Campus</label>
+            <label htmlFor="dept-act-campus" className="block text-[10px] font-bold text-[#475569] uppercase mb-1">Campus</label>
             <select
+              id="dept-act-campus"
               value={campusFilter}
               onChange={e => setCampusFilter(e.target.value)}
-              className="w-full border border-slate-200 rounded-md px-2 py-1.5 text-xs bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
+              className="w-full border border-[#E2E8F0] rounded-md px-2 py-1.5 text-xs bg-white font-medium text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
             >
               <option value="All">All Campuses</option>
               {CAMPUSES.map((c, i) => (
@@ -882,11 +885,12 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
 
           {/* School Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">School</label>
+            <label htmlFor="dept-act-school" className="block text-[10px] font-bold text-[#475569] uppercase mb-1">School</label>
             <select
+              id="dept-act-school"
               value={schoolFilter}
               onChange={e => setSchoolFilter(e.target.value)}
-              className="w-full border border-slate-200 rounded-md px-2 py-1.5 text-xs bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
+              className="w-full border border-[#E2E8F0] rounded-md px-2 py-1.5 text-xs bg-white font-medium text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
             >
               <option value="All">All Schools</option>
               {SCHOOLS.map((s, i) => (
@@ -897,11 +901,12 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
 
           {/* Department Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Department</label>
+            <label htmlFor="dept-act-dept" className="block text-[10px] font-bold text-[#475569] uppercase mb-1">Department</label>
             <select
+              id="dept-act-dept"
               value={departmentFilter}
               onChange={e => setDepartmentFilter(e.target.value)}
-              className="w-full border border-slate-200 rounded-md px-2 py-1.5 text-xs bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
+              className="w-full border border-[#E2E8F0] rounded-md px-2 py-1.5 text-xs bg-white font-medium text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
             >
               <option value="All">All Departments</option>
               {DEPARTMENTS.map((d, i) => (
@@ -912,11 +917,12 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
 
           {/* Activity Category Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Activity Category</label>
+            <label htmlFor="dept-act-cat" className="block text-[10px] font-bold text-[#475569] uppercase mb-1">Activity Category</label>
             <select
+              id="dept-act-cat"
               value={categoryFilter}
               onChange={e => setCategoryFilter(e.target.value)}
-              className="w-full border border-slate-200 rounded-md px-2 py-1.5 text-xs bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
+              className="w-full border border-[#E2E8F0] rounded-md px-2 py-1.5 text-xs bg-white font-medium text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
             >
               <option value="All">All Categories</option>
               {ACTIVITY_CATEGORIES.map((cat, i) => (
@@ -927,11 +933,12 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
 
           {/* Status Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Status</label>
+            <label htmlFor="dept-act-status" className="block text-[10px] font-bold text-[#475569] uppercase mb-1">Status</label>
             <select
+              id="dept-act-status"
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="w-full border border-slate-200 rounded-md px-2 py-1.5 text-xs bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2855B9]"
+              className="w-full border border-[#E2E8F0] rounded-md px-2 py-1.5 text-xs bg-white font-medium text-[#201E1E] focus:outline-hidden focus:ring-2 focus:ring-[#2957A4]/30 focus:border-[#2957A4]"
             >
               <option value="All">All Statuses</option>
               <option value="Completed">Completed</option>
@@ -943,60 +950,97 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
       </div>
 
       {/* View Tab Switcher & Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-3">
+      <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-3">
           {/* Tabs */}
-          <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg">
+          <div className="flex flex-wrap items-center gap-1 bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0]" role="group" aria-label="Activity view modes">
             <button
+              type="button"
+              aria-pressed={activeTab === 'matrix'}
               onClick={() => setActiveTab('matrix')}
               className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 activeTab === 'matrix'
-                  ? 'bg-[#2855B9] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#2957A4] text-white shadow-xs'
+                  : 'text-[#475569] hover:text-[#201E1E]'
               }`}
             >
               Spreadsheet Matrix View
             </button>
             <button
+              type="button"
+              aria-pressed={activeTab === 'directory'}
               onClick={() => setActiveTab('directory')}
               className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 activeTab === 'directory'
-                  ? 'bg-[#2855B9] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#2957A4] text-white shadow-xs'
+                  : 'text-[#475569] hover:text-[#201E1E]'
               }`}
             >
               Event Directory ({filteredActivities.length})
             </button>
             <button
+              type="button"
+              aria-pressed={activeTab === 'pending'}
               onClick={() => setActiveTab('pending')}
               className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${
                 activeTab === 'pending'
-                  ? 'bg-[#2855B9] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#2957A4] text-white shadow-xs'
+                  : 'text-[#475569] hover:text-[#201E1E]'
               }`}
             >
               <span>Pending Documentation</span>
               {pendingActivities.length > 0 && (
-                <span className="px-1.5 py-0.2 bg-amber-400 text-slate-900 font-bold text-[10px] rounded-full">
+                <span className="px-1.5 py-0.5 bg-[#FFF4D8] text-[#5C4518] border border-[#D2AE6D]/70 font-bold text-[10px] rounded-full tabular-nums">
                   {pendingActivities.length}
                 </span>
               )}
             </button>
           </div>
 
-          <div className="text-xs text-slate-500 font-medium">
-            Showing <strong className="text-slate-900">{filteredActivities.length}</strong> of {activities.length} total records
+          <div className="flex flex-wrap items-center gap-3">
+            {activeTab === 'directory' && (
+              <div className="flex items-center bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0]" role="group" aria-label="Directory row density">
+                <button
+                  type="button"
+                  aria-pressed={tableDensity === 'comfortable'}
+                  onClick={() => setTableDensity('comfortable')}
+                  className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
+                    tableDensity === 'comfortable'
+                      ? 'bg-white text-[#2957A4] shadow-2xs font-semibold'
+                      : 'text-[#475569] hover:text-[#201E1E]'
+                  }`}
+                >
+                  Comfortable
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={tableDensity === 'compact'}
+                  onClick={() => setTableDensity('compact')}
+                  className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
+                    tableDensity === 'compact'
+                      ? 'bg-white text-[#2957A4] shadow-2xs font-semibold'
+                      : 'text-[#475569] hover:text-[#201E1E]'
+                  }`}
+                >
+                  Compact
+                </button>
+              </div>
+            )}
+            <div className="text-xs text-[#475569] font-medium">
+              Showing <strong className="text-[#201E1E]">{filteredActivities.length}</strong> of {activities.length} total records
+            </div>
           </div>
         </div>
 
         {activeTab === 'directory' && (
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" aria-hidden="true" />
             <Input
+              aria-label="Search departmental activities"
               placeholder="Search by event title, department, activity category, or report details..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="pl-9 pr-4 text-xs w-full border-slate-200"
+              className="pl-9 pr-4 text-xs w-full border-[#E2E8F0]"
             />
           </div>
         )}
@@ -1006,32 +1050,32 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
           {activeTab === 'matrix' && (
             <Card className="bg-white border border-[#E2E8F0] shadow-xs rounded-xl overflow-hidden">
               <CardContent className="p-0">
-                <div className="p-3 bg-[#1C355B] text-white font-semibold text-xs md:text-sm tracking-wide border-b border-white/10 flex items-center justify-between px-4">
+                <div className="py-3 px-4 bg-[#F8FAFC] text-[#201E1E] font-semibold text-xs md:text-sm tracking-wide border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#E8C84A]" />
-                    <span>Departmental Activities Matrix — School of Engineering and Technology</span>
+                    <Sparkles className="w-4 h-4 text-[#2957A4]" aria-hidden="true" />
+                    <span>Departmental Activities Matrix &mdash; School of Engineering and Technology</span>
                   </div>
-                  <span className="text-[11px] text-slate-300 font-mono">
-                    AY: {academicYearFilter === 'All' ? 'All Academic Years' : academicYearFilter} • {matrixData.visibleDepts.length} Departments
+                  <span className="text-[11px] bg-[#FFF4D8] text-[#5C4518] border border-[#D2AE6D]/70 px-2.5 py-0.5 rounded-full font-mono font-semibold">
+                    AY: {academicYearFilter === 'All' ? 'All Academic Years' : academicYearFilter} &bull; {matrixData.visibleDepts.length} Departments
                   </span>
                 </div>
 
                 <div className="overflow-x-auto max-w-full">
                   <table className="w-full text-xs text-left border-collapse border border-[#E2E8F0] min-w-[1500px]">
-                    <thead className="bg-slate-100 text-slate-800 font-semibold text-xs border-b border-[#E2E8F0]">
+                    <thead className="bg-[#F8FAFC] text-[#201E1E] font-semibold text-xs border-b border-[#E2E8F0]">
                       <tr>
-                        <th className="sticky left-0 z-20 border border-[#E2E8F0] px-3 py-2 text-center min-w-[210px] max-w-[230px] bg-slate-100 text-slate-800 font-semibold shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">
+                        <th scope="col" className="sticky left-0 z-20 border border-[#E2E8F0] px-3 py-2.5 text-center min-w-[210px] max-w-[230px] bg-[#F8FAFC] text-[#201E1E] font-semibold shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">
                           No. of Departments
                         </th>
                         {matrixData.visibleCats.map((cat, idx) => (
-                          <th key={idx} className="border border-[#E2E8F0] px-2 py-2 text-center max-w-[110px] min-w-[95px] bg-slate-50 text-slate-700 font-semibold leading-snug">
+                          <th scope="col" key={idx} className="border border-[#E2E8F0] px-2 py-2.5 text-center max-w-[110px] min-w-[95px] bg-[#F8FAFC] text-[#475569] font-semibold leading-snug">
                             {cat}
                           </th>
                         ))}
-                        <th className="border border-[#E2E8F0] px-2 py-2 text-center min-w-[110px] bg-slate-100 text-slate-800 font-semibold">
+                        <th scope="col" className="border border-[#E2E8F0] px-2 py-2.5 text-center min-w-[110px] bg-[#F8FAFC] text-[#201E1E] font-semibold">
                           Departmental Events
                         </th>
-                        <th className="border border-[#E2E8F0] px-3 py-2 text-center min-w-[220px] bg-[#FFF4D8] text-[#9A6700] font-semibold">
+                        <th scope="col" className="border border-[#E2E8F0] px-3 py-2.5 text-center min-w-[220px] bg-[#FFF4D8] text-[#5C4518] font-semibold">
                           Pending Reports
                         </th>
                       </tr>
@@ -1114,59 +1158,63 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
           {activeTab === 'directory' && (
             <Card className="bg-white border border-[#E2E8F0] shadow-xs rounded-xl overflow-hidden">
               <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-gray-700">
-                    <thead className="bg-slate-50 border-b border-[#E2E8F0] font-semibold text-slate-700 text-xs">
+                <div className="overflow-x-auto max-h-[640px]">
+                  <table className="w-full text-left text-xs text-[#201E1E] min-w-[780px]">
+                    <thead className="sticky top-0 z-10 bg-[#F8FAFC] border-b border-[#E2E8F0] font-semibold text-[#475569] text-[11px] uppercase tracking-wider shadow-[0_1px_0_#E2E8F0]">
                       <tr>
-                        <th className="px-4 py-3">Academic Year</th>
-                        <th className="px-4 py-3">Department</th>
-                        <th className="px-4 py-3">Category</th>
-                        <th className="px-4 py-3">Event Title</th>
-                        <th className="px-4 py-3">Report Details</th>
-                        <th className="px-4 py-3 text-center">Status</th>
-                        <th className="px-4 py-3 text-right">Actions</th>
+                        <th scope="col" className="px-4 py-3">Academic Year</th>
+                        <th scope="col" className="px-4 py-3">Department</th>
+                        <th scope="col" className="px-4 py-3">Category</th>
+                        <th scope="col" className="px-4 py-3">Event Title</th>
+                        <th scope="col" className="px-4 py-3">Report Details</th>
+                        <th scope="col" className="px-4 py-3 text-center">Status</th>
+                        <th scope="col" className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-[13px] text-slate-700">
+                    <tbody className="divide-y divide-[#E2E8F0] text-xs text-[#201E1E]">
                       {filteredActivities.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="px-4 py-8 text-center text-gray-400 text-sm">
+                          <td colSpan={7} className="px-4 py-8 text-center text-[#475569] text-sm">
                             No departmental activity records found.
                           </td>
                         </tr>
                       ) : (
-                        filteredActivities.map(act => (
-                          <tr key={act.id} className="hover:bg-[#F1F5F9] transition-colors">
-                            <td className="px-4 py-3 font-semibold text-indigo-700">
-                              <span className="bg-indigo-50 px-2 py-0.5 rounded-full text-[10px] border border-indigo-100">
+                        filteredActivities.map(act => {
+                          const py = tableDensity === 'compact' ? 'px-3 py-2' : 'px-4 py-3';
+                          return (
+                          <tr key={act.id} className="hover:bg-[#F8FAFC] transition-colors">
+                            <td className={`${py} font-semibold text-[#2957A4]`}>
+                              <span className="bg-[#EEF3FB] px-2 py-0.5 rounded-full text-[11px] border border-[#2957A4]/20 tabular-nums">
                                 {normalizeAcademicYear(act.academicYear) || act.academicYear}
                               </span>
                             </td>
-                            <td className="px-4 py-3 font-medium text-gray-900">
+                            <td className={`${py} font-medium text-[#201E1E]`}>
                               {act.department}
                             </td>
-                            <td className="px-4 py-3 text-gray-600">
+                            <td className={`${py} text-[#475569]`}>
                               {act.activityCategory}
                             </td>
-                            <td className="px-4 py-3 font-semibold text-gray-900 max-w-xs truncate">
+                            <td className={`${py} font-semibold text-[#201E1E] max-w-xs truncate`}>
                               {act.title}
                             </td>
-                            <td className="px-4 py-3">
-                              <span className="bg-blue-50 text-blue-800 px-2 py-0.5 rounded text-[10px] font-semibold border border-blue-100">
+                            <td className={py}>
+                              <span className="bg-[#EEF3FB] text-[#2957A4] px-2 py-0.5 rounded text-[11px] font-semibold border border-[#2957A4]/20">
                                 {act.reportDetails || 'Reports 2025'}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-center">
-                              <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            <td className={`${py} text-center`}>
+                              <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                                 act.status === 'Completed'
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                  ? 'bg-[#ECFDF3] text-[#067647] border border-[#067647]/25'
+                                  : 'bg-[#FFF4D8] text-[#5C4518] border border-[#D2AE6D]/70'
                               }`}>
                                 {act.status}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-right space-x-1">
+                            <td className={`${py} text-right space-x-1`}>
                               <button
+                                type="button"
+                                aria-label={`Edit ${act.title}`}
                                 onClick={() => {
                                   setEditingActivity(act);
                                   setFormData({
@@ -1176,21 +1224,24 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                                   });
                                   setIsAddModalOpen(true);
                                 }}
-                                className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                                className="p-1.5 text-[#475569] hover:text-[#2957A4] hover:bg-[#EEF3FB] rounded-md transition-colors"
                                 title="Edit Record"
                               >
-                                <Edit className="w-3.5 h-3.5" />
+                                <Edit className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
                               <button
+                                type="button"
+                                aria-label={`Delete ${act.title}`}
                                 onClick={() => handleDelete(act.id)}
-                                className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                                className="p-1.5 text-[#475569] hover:text-[#B42318] hover:bg-[#FEF2F2] rounded-md transition-colors"
                                 title="Delete Record"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
                             </td>
                           </tr>
-                        ))
+                          );
+                        })
                       )}
                     </tbody>
                   </table>
@@ -1325,7 +1376,7 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
               <Button
                 size="sm"
                 onClick={() => setSelectedCellData(null)}
-                className="bg-[#2855B9] text-white text-xs"
+                className="bg-[#2957A4] hover:bg-[#1E407A] text-white text-xs"
               >
                 Close
               </Button>
@@ -1336,17 +1387,19 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
 
       {/* ADD / EDIT ACTIVITY MODAL */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 relative max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dept-act-modal-title">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 space-y-4 relative max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E2E8F0]">
             <button
+              type="button"
+              aria-label="Close activity dialog"
               onClick={() => setIsAddModalOpen(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1 rounded-full"
+              className="absolute top-4 right-4 text-[#475569] hover:text-[#201E1E] p-1 rounded-full"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
 
-            <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <Plus className="w-5 h-5 text-[#2855B9]" />
+            <h2 id="dept-act-modal-title" className="text-base font-semibold text-[#201E1E] flex items-center gap-2">
+              <Plus className="w-5 h-5 text-[#2957A4]" aria-hidden="true" />
               {editingActivity ? 'Edit Departmental Activity Record' : 'Add New Departmental Activity'}
             </h2>
 
@@ -1456,7 +1509,7 @@ export function DepartmentalActivitiesPage({ onNavigate, currentPage = 'departme
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-[#2855B9] text-white text-xs font-bold"
+                  className="bg-[#2957A4] hover:bg-[#1E407A] text-white text-xs font-semibold"
                 >
                   {editingActivity ? 'Save Changes' : 'Create Activity'}
                 </Button>

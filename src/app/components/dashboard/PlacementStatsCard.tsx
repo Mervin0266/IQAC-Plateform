@@ -54,7 +54,7 @@ export function PlacementStatsCard({
         {/* Header */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between mb-6 gap-4">
           <div>
-            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Placement Statistics</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Placement Statistics</p>
             <p className="text-xl font-bold text-slate-900 tracking-tight mt-0.5">
               {placementView === 'departmentwise' &&
                 (selectedBatch === 'All'
@@ -162,7 +162,7 @@ export function PlacementStatsCard({
                   key={stat.label}
                   className="bg-slate-50/70 p-3 rounded-lg border border-slate-200/80 text-center"
                 >
-                  <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">{stat.label}</p>
+                  <p className="text-[11.5px] text-slate-500 font-semibold uppercase tracking-wider">{stat.label}</p>
                   <p className="text-lg font-bold text-slate-900 tabular-nums mt-1">{stat.value}</p>
                 </div>
               ))}
@@ -187,8 +187,8 @@ export function PlacementStatsCard({
                         margin={{ top: 5, right: 15, left: 10, bottom: 5 }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
-                        <XAxis type="number" tick={{ fontSize: 10, fill: '#64748B' }} />
-                        <YAxis dataKey="name" type="category" width={80} tick={{ fontSize: 10, fill: '#64748B' }} />
+                        <XAxis type="number" tick={{ fontSize: 11.5, fill: '#64748B' }} />
+                        <YAxis dataKey="name" type="category" width={88} tick={{ fontSize: 11.5, fill: '#64748B' }} />
                         <Tooltip />
                         <Bar dataKey="count" fill="#2563EB" radius={[0, 4, 4, 0]} name="Hired Students" />
                       </BarChart>
@@ -214,8 +214,8 @@ export function PlacementStatsCard({
                         margin={{ top: 5, right: 10, left: -20, bottom: 5 }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                        <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 10, fill: '#64748B' }} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11.5, fill: '#64748B' }} />
+                        <YAxis tick={{ fontSize: 11.5, fill: '#64748B' }} />
                         <Tooltip />
                         <Bar dataKey="value" name="Students" radius={[4, 4, 0, 0]}>
                           {(activeSingleDept.salaryDistribution || []).map((entry, index) => (
@@ -239,8 +239,8 @@ export function PlacementStatsCard({
                 {placementView === 'departmentwise' ? (
                   <BarChart data={deptData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                    <XAxis dataKey="department" tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                    <XAxis dataKey="department" tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <YAxis tick={{ fontSize: 12, fill: '#64748B' }} />
                     <Tooltip content={<PlacementTooltip view="departmentwise" />} />
                     <Bar dataKey="placed" name="Placed Students" fill="#2563EB" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="total" name="Total Students" fill="#94A3B8" radius={[4, 4, 0, 0]} />
@@ -258,8 +258,8 @@ export function PlacementStatsCard({
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                    <XAxis dataKey="batch" tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                    <XAxis dataKey="batch" tick={{ fontSize: 12, fill: '#64748B' }} />
+                    <YAxis tick={{ fontSize: 12, fill: '#64748B' }} />
                     <Tooltip content={<PlacementTooltip view="overall" />} />
                     <Area
                       type="monotone"

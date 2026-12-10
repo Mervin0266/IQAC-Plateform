@@ -34,7 +34,7 @@ export function PageHeader({
         <div className="space-y-1.5 min-w-0">
           {/* Breadcrumbs */}
           {breadcrumbs && breadcrumbs.length > 0 && (
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-1">
+            <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-xs text-[#475569] font-medium mb-1">
               {breadcrumbs.map((crumb, idx) => (
                 <React.Fragment key={idx}>
                   {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
@@ -42,12 +42,12 @@ export function PageHeader({
                     <button
                       type="button"
                       onClick={crumb.onClick}
-                      className="hover:text-slate-900 transition-colors focus:outline-none focus:underline"
+                      className="hover:text-[#2957A4] transition-colors rounded px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2957A4]/30 focus-visible:underline"
                     >
                       {crumb.label}
                     </button>
                   ) : (
-                    <span className={crumb.active ? 'text-slate-900 font-medium' : ''}>
+                    <span className={crumb.active ? 'text-[#201E1E] font-semibold' : ''}>
                       {crumb.label}
                     </span>
                   )}
@@ -56,13 +56,13 @@ export function PageHeader({
             </nav>
           )}
 
-          {/* Title and Restrained Badge */}
+          {/* Title and Restrained Institutional Badge */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 truncate">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#201E1E] break-words">
               {title}
             </h1>
             {badge && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-[#E2E8F0] tracking-normal">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#FBF6EB] text-[#5C4518] border border-[#D2AE6D]/60 tracking-normal">
                 {badge}
               </span>
             )}
@@ -70,7 +70,7 @@ export function PageHeader({
 
           {/* Subtitle */}
           {description && (
-            <p className="text-xs text-slate-500 leading-relaxed max-w-3xl">
+            <p className="text-xs sm:text-[14px] text-[#475569] leading-relaxed max-w-3xl">
               {description}
             </p>
           )}

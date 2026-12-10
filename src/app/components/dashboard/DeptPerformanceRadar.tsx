@@ -30,19 +30,19 @@ export function DeptPerformanceRadar({ data }: DeptPerformanceRadarProps) {
             <PolarGrid stroke="#e5e7eb" />
             <PolarAngleAxis
               dataKey="department"
-              tick={{ fontSize: 10, fill: '#4B5563' }}
+              tick={{ fontSize: 11.5, fill: '#4B5563' }}
             />
             <PolarRadiusAxis
               angle={30}
               domain={[0, 100]}
-              tick={{ fontSize: 9 }}
+              tick={{ fontSize: 10.5 }}
             />
             <Tooltip content={<CustomTooltip />} />
             <Radar
               name="Score"
               dataKey="score"
-              stroke="#2f4692"
-              fill="#2f4692"
+              stroke="#2855B9"
+              fill="#2855B9"
               fillOpacity={0.3}
               strokeWidth={2}
             />
